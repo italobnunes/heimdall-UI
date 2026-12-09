@@ -1,0 +1,218 @@
+# Heimdall UI: Launcher para Android TV, Requisitos e Roadmap
+
+> Projeto: **Heimdall UI**. Repositório: `italobnunes/heimdall-UI` (privado).
+> Versão do documento: 0.1, 09/12/2026
+
+---
+
+## 1. Objetivo
+
+Criar um launcher **próprio e gratuito** para Android TV e Google TV. Ele deve ter paridade funcional com os recursos mais usados do Projectivy Launcher, inclusive os que lá são Premium. As três prioridades são:
+
+1. **Wallpapers personalizados**: imagens, GIFs animados, vídeos e pastas em slideshow.
+2. **Personalização dos cards**: imagem própria para cada app e pacotes de ícones.
+3. **Fontes avançadas**: arquivos TTF/OTF, Google Fonts e estilo separado para cada elemento.
+
+### 1.1 Como a referência foi analisada
+
+- A análise foi do tipo **caixa-preta**. As fontes foram apenas públicas: o site e o FAQ do desenvolvedor, os changelogs públicos no GitHub, matérias de imprensa e o uso do app como usuário.
+- **Não** fizemos e não faremos descompilação do APK. Não copiamos código, nome, ícones, textos nem identidade visual. A reprodução é das **funcionalidades e do comportamento**; o visual e o código são originais.
+- Itens que não conseguimos confirmar nas fontes estão marcados com **(a validar)**.
+
+### 1.2 Dispositivos-alvo
+
+| Dispositivo | Sistema | Pontos de atenção |
+|---|---|---|
+| Xiaomi Mi TV Stick | Android TV 9 (API 28), 1 GB de RAM, SoC Amlogic fraco | Desempenho: vídeo de fundo limitado a 1080p H.264, cache de imagens pequeno, poucas animações simultâneas |
+| TV TCL | Google TV (Android 11 a 14) | A troca do botão Home é restrita; atualizações recentes de firmware já quebraram esse recurso em outros launchers |
+
+- **minSdk 26** (Android 8) e **targetSdk 35**.
+- O app é **só para TV**: categoria `LEANBACK_LAUNCHER`, toque desativado e navegação 100% por D-pad.
+
+---
+
+## 2. Stack técnica
+
+| Camada | Escolha | Motivo |
+|---|---|---|
+| Linguagem | Kotlin | Padrão atual do Android |
+| Interface | Jetpack Compose + `androidx.tv:tv-material` | Componentes de TV com foco por D-pad |
+| Imagens e GIFs | Coil 3 com decoders de GIF, WebP animado e APNG | Leve e com cache configurável |
+| Vídeo | AndroidX Media3 (ExoPlayer) | Loop, cache, streams HLS/DASH/RTSP e túnel de hardware |
+| Persistência | DataStore (preferências) + Room (categorias, cards, overrides) | Configuração tipada e fácil de migrar |
+| Cores dinâmicas | `androidx.palette` | Extrai cores do wallpaper |
+| Build | Gradle Kotlin DSL + version catalog | |
+| Injeção de dependência | Manual (AppContainer) na fase 1; Hilt se o projeto crescer | Mantém a base simples |
+
+### 2.1 Módulos
+
+```
+app/                    Activity HOME, navegação, AppContainer
+core/model              Entidades: App, Category, Card, WallpaperSource, FontSpec...
+core/data               Room, DataStore, repositórios, scanner de apps (PackageManager)
+core/ui                 Tema, tipografia dinâmica, componentes de foco
+feature/home            Tela inicial: barra superior, categorias e fileiras de cards
+feature/settings        Menu de configurações com pré-visualização
+feature/wallpaper       Motor de wallpaper: imagem, GIF, vídeo, slideshow, filtros
+feature/cards           Editor de cards e pacotes de ícones
+feature/fonts           Gerenciador de fontes
+service/homekey         AccessibilityService que intercepta o botão Home
+```
+
+---
+
+## 3. Requisitos funcionais
+
+Prioridades: **P1** = MVP, **P2** = paridade com a referência, **P3** = extras.
+
+### 3.1 Núcleo do launcher
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF-01 | Listar os apps instalados, de TV (Leanback) e de celular, com banner 16:9 ou ícone | P1 |
+| RF-02 | Abrir apps; segurar OK abre um menu de contexto (mover, ocultar, renomear, informações do app, desinstalar) | P1 |
+| RF-03 | Categorias (fileiras) que o usuário cria, renomeia, reordena e exclui; um app pode estar em várias categorias | P1 |
+| RF-04 | Categorias dinâmicas: "Todos os apps", "Recentes" e "Mais usados" | P1 |
+| RF-05 | Ordenação por categoria: manual, A–Z, último uso, mais usado e aleatória | P2 |
+| RF-06 | Layout da categoria em fileira ou em grade, com limite de itens e de linhas | P2 |
+| RF-07 | Cada fileira lembra o último card focado | P1 |
+| RF-08 | Barra superior com relógio (formato configurável, opção de 2 linhas com data), ícones de Wi-Fi/rede e atalho para configurações | P1 |
+| RF-09 | Categoria padrão ao abrir e ao apertar Home | P2 |
+| RF-10 | Atualizar a lista quando um app é instalado ou removido, ou quando um USB é montado | P1 |
+| RF-11 | Ocultar apps | P1 |
+
+### 3.2 Assumir o botão Home
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF-20 | Declarar a intent `HOME`/`DEFAULT`, para o launcher poder ser escolhido como padrão quando o sistema permite | P1 |
+| RF-21 | Modo "Substituir launcher atual": um AccessibilityService intercepta a tecla Home e abre o nosso launcher | P1 |
+| RF-22 | Tela de ajuda com o passo a passo para ativar a acessibilidade e o comando ADB opcional para desativar o launcher de fábrica | P1 |
+| RF-23 | Abrir automaticamente ao ligar (`BOOT_COMPLETED`) e ao sair do standby | P2 |
+| RF-24 | Opção para desligar a interceptação de teclas, para quando o serviço for encerrado pelo sistema | P2 |
+
+### 3.3 Wallpapers (prioridade 1 do usuário)
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF-30 | Cor sólida, degradê e **imagem local** (PNG, JPG, WebP) | P1 |
+| RF-31 | **GIF animado**, WebP animado e APNG | P2 |
+| RF-32 | **Vídeo local** (MP4, MKV, WebM) com loop, som opcional, retomada da última posição e fade de preto | P2 |
+| RF-33 | **Pasta**, com subpastas, em slideshow aleatório de imagens e vídeos, sem repetir as exibidas há pouco | P2 |
+| RF-34 | Intervalo do slideshow configurável (mínimo de 30 s) e transições (nenhuma, fade, crossfade) | P2 |
+| RF-35 | Modos de exibição: preencher (crop), esticar, ajustar e "ajustar com fundo desfocado" | P2 |
+| RF-36 | Filtros: brilho, contraste, saturação, desfoque e overlay escuro com cor ajustável | P2 |
+| RF-37 | Cores dinâmicas da interface extraídas do wallpaper | P2 |
+| RF-38 | Segurar Play/Pause no controle troca o wallpaper | P2 |
+| RF-39 | Streams por URL: HLS (m3u8), DASH e câmeras RTSP | P3 |
+| RF-40 | Seletor de arquivos que funciona na TV: navega pelo armazenamento interno e por USB, sem depender do Photo Picker | P1 |
+| RF-41 | **Extra, não existe na referência:** servidor web local para enviar wallpapers, ícones e fontes do celular para a TV pelo navegador | P3 |
+| RF-42 | Wallpaper diferente por categoria (a validar na referência; aqui seria um extra) | P3 |
+
+### 3.4 Cards e ícones (prioridade 2 do usuário)
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF-50 | Formato global do card: banner 16:9 ou ícone 1:1; também é possível misturar formatos na mesma categoria | P1 (global) / P2 (misto) |
+| RF-51 | **Imagem própria por card**, a partir de arquivo local: PNG, JPG, GIF, WebP ou APNG animado, com limite de loops opcional | P2 |
+| RF-52 | **Pacotes de ícones**: ler pacotes instalados no formato padrão de launcher de celular (`appfilter.xml`, `drawable.xml`; Candybar e Blueprint) | P2 |
+| RF-53 | Aplicar um pacote de ícones ao launcher inteiro, ou usá-lo como biblioteca para escolher ícones um a um | P2 |
+| RF-54 | Ícone 1:1 dentro de banner 16:9: "cortar para preencher" ou "centralizar com fundo de cor sólida ou dinâmica" | P2 |
+| RF-55 | Bordas arredondadas, tamanho do card, espaçamento e opacidade | P1 (básico) / P2 |
+| RF-56 | Efeitos de foco: zoom (escala ajustável), sombra, brilho (glow com cor e tamanho), borda, ou nenhum | P2 |
+| RF-57 | Rótulo do card: exibir sempre, só no foco ou nunca; nome personalizado por app | P1 |
+| RF-58 | Tingir o ícone e definir a cor de fundo do card, fixa ou dinâmica | P3 |
+
+### 3.5 Fontes avançadas (prioridade 3 do usuário)
+
+A referência oferece uma fonte global com tamanho e download do Google Fonts. Aqui a meta é **ir além**.
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF-60 | Fonte global da interface | P2 |
+| RF-61 | Importar arquivos **TTF/OTF locais** por USB, armazenamento ou servidor web local | P2 |
+| RF-62 | Baixar do catálogo **Google Fonts** sem depender do Google Play Services, direto do repositório público de fontes de licença aberta | P3 |
+| RF-63 | **Estilo por elemento**: relógio, títulos de categoria, rótulos dos cards e menus, cada um com fonte, tamanho, peso, cor, sombra e espaçamento entre letras próprios | P2 |
+| RF-64 | Relógio: formato, cor e sombra | P2 |
+| RF-65 | Pré-visualização ao vivo enquanto se edita | P2 |
+
+### 3.6 Paridade adicional (fases finais)
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF-70 | Atalhos para entradas HDMI/AV (TvInputManager) | P3 |
+| RF-71 | Controle parental: PIN por app ou entrada, proteção das configurações e horários | P3 |
+| RF-72 | Backup e restauração: exportar e importar um arquivo `.json`/`.zip` com configuração, imagens e fontes; backup automático | P2 |
+| RF-73 | Temas: exportar e importar só a parte visual | P3 |
+| RF-74 | Canais e programas de prévia (Watch Next) dos apps de streaming. **A validar:** a leitura pode exigir permissões de sistema em alguns aparelhos | P3 |
+| RF-75 | Painel de notificações | P3 |
+| RF-76 | Proteção contra burn-in: atenuar a interface após X minutos ocioso | P3 |
+| RF-77 | Idiomas português e inglês | P2 |
+
+---
+
+## 4. Requisitos não funcionais
+
+| ID | Requisito |
+|---|---|
+| RNF-01 | Abrir a tela inicial ao apertar Home em **≤ 1 s** no Mi Stick |
+| RNF-02 | Rolagem a 60 fps nas fileiras com wallpaper de imagem; com vídeo, ≥ 30 fps aceitáveis no Mi Stick |
+| RNF-03 | Memória: ≤ 150 MB com wallpaper de imagem no Mi Stick; cache de imagens limitado a 50 MB |
+| RNF-04 | Tudo operável com o controle remoto: foco sempre visível, sem armadilhas de foco, voltar sempre funciona |
+| RNF-05 | Sem anúncios, sem rastreamento e sem conta obrigatória; funciona offline |
+| RNF-06 | Configuração versionada, com migrações e sem perda de dados entre atualizações |
+| RNF-07 | Nada de código, nome, ícones ou assets de terceiros sem licença compatível |
+
+---
+
+## 5. Roadmap por fases
+
+### Fase 0: Ambiente e esqueleto (atual)
+- Instalar JDK 17, Android Studio, Android SDK, Git e GitHub CLI.
+- Criar o repositório privado no GitHub.
+- Montar o projeto Gradle com os módulos da seção 2.1, o tema base e uma Activity HOME vazia.
+- Gerar o APK debug e instalar por ADB no Mi Stick e na TV TCL.
+- **Pronto quando:** um APK "olá" aparece como launcher nos dois aparelhos.
+
+### Fase 1: MVP enxuto
+Requisitos: RF-01 a RF-04, RF-07, RF-08, RF-10, RF-11, RF-20 a RF-22, RF-30, RF-40, RF-50 (global), RF-55 (básico) e RF-57.
+- Tela inicial com barra superior, categorias editáveis e cards com foco.
+- Wallpaper de cor ou de imagem local, escolhido pelo seletor de arquivos próprio.
+- Botão Home via acessibilidade, com a tela de ajuda.
+- Configurações básicas.
+- **Pronto quando:** o launcher substitui o de fábrica no uso diário nos dois aparelhos.
+
+### Fase 2: Wallpapers avançados
+Requisitos: RF-31 a RF-38 (e RF-39 e RF-41 se der tempo).
+- Motor de wallpaper em camadas: fonte → decodificação → filtros → overlay.
+- Media3 para vídeo; Coil para GIF e WebP.
+- Slideshow com fila e histórico.
+- Testes de desempenho no Mi Stick.
+
+### Fase 3: Cards e pacotes de ícones
+Requisitos: RF-50 (misto), RF-51 a RF-56 e RF-58.
+- Leitor de pacotes de ícones (`appfilter.xml` → mapa de componente para drawable).
+- Navegador de ícones, editor de card com pré-visualização e efeitos de foco.
+
+### Fase 4: Fontes avançadas
+Requisitos: RF-60 a RF-65.
+- Gerenciador de fontes (importar, listar, excluir).
+- Tipografia dinâmica no tema do Compose, com estilo por elemento.
+
+### Fase 5: Paridade restante
+Requisitos: RF-05, RF-06, RF-09, RF-23, RF-24, RF-70 a RF-77.
+
+### Fase 6: Polimento e release
+- Otimizações para o Mi Stick, tradução e chave de assinatura de release.
+- README com instruções de instalação e um changelog.
+
+---
+
+## 6. Riscos conhecidos
+
+| Risco | Mitigação |
+|---|---|
+| O Google TV bloqueia ou encerra o serviço de acessibilidade (já aconteceu com a referência em 2026) | Oferecer também o modo "launcher padrão" com o comando ADB `pm disable-user` para o launcher de fábrica; documentar como reativar o serviço |
+| O Mi Stick tem pouca RAM e GPU, e vídeo + blur pode travar | Desfoque pré-processado (não em tempo real), limite de resolução e perfil "dispositivo fraco" automático |
+| Pacotes de ícones de celular precisam ser instalados por sideload | Documentar; o servidor web local (RF-41) facilita |
+| Canais e Watch Next podem exigir permissões de sistema | Validar na Fase 5; recurso opcional |
