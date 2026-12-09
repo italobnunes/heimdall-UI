@@ -2,6 +2,11 @@ package io.github.italobnunes.heimdall.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.mutableIntStateOf
+import io.github.italobnunes.heimdall.core.model.CategoryLayout
+import kotlin.math.max
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -82,6 +87,36 @@ private sealed interface MenuState {
     data class Rename(val app: AppEntry) : MenuState
 }
 
+/** Itens da lista vertical da tela inicial: título, fileira ou linha de grade. */
+private sealed interface HomeItem {
+    val key: String
+
+    data class Title(val row: HomeRow, val rowIndex: Int) : HomeItem {
+        override val key get() = "t:${row.category.id}"
+    }
+
+    data class Row(val row: HomeRow, val rowIndex: Int) : HomeItem {
+        override val key get() = "r:${row.category.id}"
+    }
+
+    data class GridLine(val row: HomeRow, val rowIndex: Int, val line: Int, val apps: List<AppEntry>) : HomeItem {
+        override val key get() = "g:${row.category.id}:$line"
+    }
+}
+
+private fun homeItems(rows: List<HomeRow>, columns: Int): List<HomeItem> = buildList {
+    rows.forEachIndexed { index, row ->
+        add(HomeItem.Title(row, index))
+        if (row.category.layout == CategoryLayout.GRID) {
+            val lines = row.apps.chunked(columns)
+            val limited = if (row.category.maxRows > 0) lines.take(row.category.maxRows) else lines
+            limited.forEachIndexed { line, apps -> add(HomeItem.GridLine(row, index, line, apps)) }
+        } else {
+            add(HomeItem.Row(row, index))
+        }
+    }
+}
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun HomeScreen(
@@ -94,6 +129,8 @@ fun HomeScreen(
     val firstCard = remember { FocusRequester() }
     var menu by remember { mutableStateOf<MenuState?>(null) }
     val styles = LocalElementStyles.current
+    val listState = rememberLazyListState()
+    var startTitleIndex by remember { mutableIntStateOf(0) }
 
     Column(
         Modifier
@@ -112,34 +149,51 @@ fun HomeScreen(
             }
         }
 
-        LazyColumn(
-            contentPadding = PaddingValues(bottom = 48.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            itemsIndexed(rows, key = { _, row -> row.category.id }) { rowIndex, row ->
-                Column {
-                    Text(
-                        text = styles.categoryTitle.text(row.category.name),
-                        style = styles.categoryTitle.style,
-                        modifier = Modifier.padding(start = 48.dp, bottom = 4.dp),
-                    )
-                    LazyRow(
-                        modifier = Modifier.focusRestorer(),
-                        // Respiro vertical para o zoom e o brilho do card focado não serem cortados.
-                        contentPadding = PaddingValues(horizontal = 48.dp, vertical = 18.dp),
-                        horizontalArrangement = Arrangement.spacedBy(config.cards.spacing.dp),
-                    ) {
-                        items(row.apps, key = { it.key }) { app ->
-                            val isFirst = rowIndex == 0 && app == row.apps.first()
-                            AppCard(
-                                app = app,
-                                style = config.cards,
-                                override = config.cardOverrides[app.key],
-                                visuals = visuals,
-                                onClick = { actions.launch(app) },
-                                onLongClick = { menu = MenuState.Main(app, row.category) },
-                                modifier = if (isFirst) Modifier.focusRequester(firstCard) else Modifier,
-                            )
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val spacing = config.cards.spacing.dp
+            val cardWidth = cardSize(config.cards.shape, config.cards.size).width
+            val columns = max(1, ((maxWidth - 96.dp + spacing) / (cardWidth + spacing)).toInt())
+            val items = remember(rows, columns) { homeItems(rows, columns) }
+            // Fileira inicial: a escolhida nos ajustes (se estiver visível) ou a primeira.
+            val startRow = rows.indexOfFirst { it.category.id == config.startCategoryId }.coerceAtLeast(0)
+            startTitleIndex = items.indexOfFirst { it is HomeItem.Title && it.rowIndex == startRow }.coerceAtLeast(0)
+
+            @Composable
+            fun Card(app: AppEntry, row: HomeRow, rowIndex: Int) {
+                val isStart = rowIndex == startRow && app == row.apps.first()
+                AppCard(
+                    app = app,
+                    style = config.cards,
+                    override = config.cardOverrides[app.key],
+                    visuals = visuals,
+                    onClick = { actions.launch(app) },
+                    onLongClick = { menu = MenuState.Main(app, row.category) },
+                    modifier = if (isStart) Modifier.focusRequester(firstCard) else Modifier,
+                )
+            }
+
+            LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 48.dp)) {
+                items(items, key = { it.key }) { item ->
+                    when (item) {
+                        is HomeItem.Title -> Text(
+                            text = styles.categoryTitle.text(item.row.category.name),
+                            style = styles.categoryTitle.style,
+                            modifier = Modifier.padding(start = 48.dp, top = 12.dp, bottom = 4.dp),
+                        )
+                        is HomeItem.Row -> LazyRow(
+                            modifier = Modifier.focusRestorer(),
+                            // Respiro vertical para o zoom e o brilho do card focado não serem cortados.
+                            contentPadding = PaddingValues(horizontal = 48.dp, vertical = 18.dp),
+                            horizontalArrangement = Arrangement.spacedBy(spacing),
+                        ) {
+                            items(item.row.apps, key = { it.key }) { app -> Card(app, item.row, item.rowIndex) }
+                        }
+                        // Grade: cada linha é um item da lista, então só as linhas visíveis são desenhadas.
+                        is HomeItem.GridLine -> Row(
+                            modifier = Modifier.padding(horizontal = 48.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(spacing),
+                        ) {
+                            item.apps.forEach { app -> Card(app, item.row, item.rowIndex) }
                         }
                     }
                 }
@@ -147,10 +201,11 @@ fun HomeScreen(
         }
     }
 
-    // Foco no primeiro card ao abrir e sempre que o botão Home for apertado.
+    // Foco na categoria inicial ao abrir e sempre que o botão Home for apertado.
     val hasRows = rows.isNotEmpty()
     LaunchedEffect(homeTick, hasRows) {
         if (hasRows) {
+            listState.scrollToItem(startTitleIndex)
             awaitFrame()
             runCatching { firstCard.requestFocus() }
         }

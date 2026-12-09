@@ -46,6 +46,15 @@ fun HomeButtonScreen(
             }
         }
         item {
+            SettingItem(
+                "Abrir ao ligar a TV",
+                if (hk.openOnWake) "Sim" else "Não",
+                "Ao terminar de ligar e ao sair do standby",
+            ) {
+                container.edit { update { it.copy(homeKey = it.homeKey.copy(openOnWake = !it.homeKey.openOnWake)) } }
+            }
+        }
+        item {
             SettingItem("Escolher tela inicial padrão", description = "Funciona só em TVs que permitem trocar o launcher") { openHomeSettings() }
         }
         item { SettingNote("Se a TV não deixar ativar o serviço pelo menu, use o ADB num computador:") }

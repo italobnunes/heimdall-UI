@@ -17,7 +17,9 @@ import io.github.italobnunes.heimdall.core.model.LauncherConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import io.github.italobnunes.heimdall.backup.BackupManager
 import io.github.italobnunes.heimdall.fonts.FontLibrary
+import java.io.File
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -73,7 +75,35 @@ class AppContainer(context: Context) {
         }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
+    val backup = BackupManager(context, configRepository)
+
     fun edit(block: suspend ConfigRepository.() -> Unit) {
         scope.launch { configRepository.block() }
+    }
+
+    /** Restaura um backup ou tema e devolve o tipo. Chamar fora da main thread. */
+    suspend fun restore(file: File): BackupManager.Kind {
+        val restored = backup.restore(file)
+        configRepository.update { current ->
+            when (restored.kind) {
+                BackupManager.Kind.THEME -> BackupManager.applyTheme(current, restored.config)
+                BackupManager.Kind.BACKUP -> restored.config.copy(seeded = true, backup = current.backup)
+            }
+        }
+        visuals.clear()
+        fonts.forgetAll()
+        return restored.kind
+    }
+
+    /** Backup automático: no máximo um por dia, sobrescrevendo o anterior. Falhas são ignoradas. */
+    fun maybeAutoBackup() {
+        val cfg = config.value ?: return
+        if (!cfg.backup.auto || System.currentTimeMillis() - cfg.backup.lastAuto < 24 * 60 * 60 * 1000L) return
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                backup.export(cfg, backup.primaryFolder(), BackupManager.Kind.BACKUP, BackupManager.AUTO_NAME)
+                configRepository.update { it.copy(backup = it.backup.copy(lastAuto = System.currentTimeMillis())) }
+            }
+        }
     }
 }

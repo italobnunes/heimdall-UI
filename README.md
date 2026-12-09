@@ -5,6 +5,7 @@ Launcher gratuito, leve e personalizável para Android TV.
 ## Privacidade
 - Sem anúncios, sem analytics e sem telemetria.
 - O app **não pede permissão de internet**: nada sai da TV.
+- Backups ficam só onde você escolher (memória da TV ou pendrive).
 - Só lê as fotos que você escolher. Elas não são copiadas para o app.
 
 ## Destaques
@@ -14,11 +15,18 @@ Launcher gratuito, leve e personalizável para Android TV.
 - Navegação 100% pelo controle remoto e substituição do botão Home
 
 ## Status
-**Fase 4 (fontes avançadas) concluída e testada no emulador Android TV 9.** Ainda falta testar no Mi TV Stick e na TCL.
+**Fase 5, parte A (categorias, abertura automática, backup e proteção de tela) concluída e testada no emulador Android TV 9.**
+Ainda falta testar no Mi TV Stick e na TCL.
 Requisitos e roadmap completos em [docs/REQUISITOS.md](docs/REQUISITOS.md).
 
 O que já funciona:
 - Tela inicial com categorias (Favoritos, Recentes, Apps de TV, Todos os apps e categorias personalizadas)
+- Por categoria: ordenação (manual, A–Z, último uso, mais usados, aleatória), exibição em fileira ou grade,
+  limite de apps e de linhas, e qual categoria recebe o foco ao abrir e ao apertar Home
+- Abrir o Heimdall ao ligar a TV e ao sair do standby (opcional)
+- Backup e restauração em `.zip` (configuração, imagens e fontes), na memória da TV ou num pendrive,
+  com backup automático diário opcional; temas exportam e importam só a aparência
+- Proteção de tela: escurece a tela inicial parada após 5 a 60 minutos; a primeira tecla só acorda a tela
 - Cards em banner 16:9 ou ícone, com tamanho, cantos e nomes configuráveis
 - Menu do card (segure OK): mover, adicionar a uma categoria, personalizar, renomear, ocultar, informações e desinstalar
 - Personalizar card: imagem própria (copiada para o app, então funciona sem o pendrive), ícone escolhido num pacote,

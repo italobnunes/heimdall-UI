@@ -37,6 +37,16 @@ import io.github.italobnunes.heimdall.settings.FontManagerScreen
 import io.github.italobnunes.heimdall.settings.FontPickerScreen
 import io.github.italobnunes.heimdall.settings.FontSettingsScreen
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import android.os.SystemClock
+import android.view.KeyEvent
+import io.github.italobnunes.heimdall.backup.BackupManager
+import io.github.italobnunes.heimdall.settings.BackupExportScreen
+import io.github.italobnunes.heimdall.settings.BackupScreen
+import kotlinx.coroutines.delay
 import androidx.compose.ui.text.font.FontFamily
 import io.github.italobnunes.heimdall.home.HomeActions
 import io.github.italobnunes.heimdall.home.HomeScreen
@@ -51,6 +61,7 @@ import io.github.italobnunes.heimdall.settings.setCardImage
 import io.github.italobnunes.heimdall.settings.setCardPackIcon
 import io.github.italobnunes.heimdall.settings.CategoriesScreen
 import io.github.italobnunes.heimdall.settings.CategoryAppsScreen
+import io.github.italobnunes.heimdall.settings.CategoryEditScreen
 import io.github.italobnunes.heimdall.settings.ClockSettingsScreen
 import io.github.italobnunes.heimdall.settings.HiddenAppsScreen
 import io.github.italobnunes.heimdall.settings.SettingsMainScreen
@@ -66,6 +77,20 @@ class MainActivity : ComponentActivity(), HomeActions {
     private var homeTick by mutableIntStateOf(0)
     private var serviceEnabled by mutableStateOf(false)
     private var nextPhotoTick by mutableIntStateOf(0)
+    private var resumeTick by mutableIntStateOf(0)
+    /** Última tecla apertada (para a proteção de tela). */
+    private var lastInput by mutableLongStateOf(SystemClock.uptimeMillis())
+    private var dimmed by mutableStateOf(false)
+
+    /** Com a tela escurecida, a primeira tecla só acorda a tela (não aciona nada). */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        lastInput = SystemClock.uptimeMillis()
+        if (dimmed) {
+            if (event.action == KeyEvent.ACTION_UP) dimmed = false
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -88,6 +113,8 @@ class MainActivity : ComponentActivity(), HomeActions {
     override fun onResume() {
         super.onResume()
         serviceEnabled = HomeLaunchers.isServiceEnabled(this)
+        resumeTick++
+        container.maybeAutoBackup()
     }
 
     /** Botão Home apertado com o launcher já aberto: volta ao início. */
@@ -131,8 +158,19 @@ class MainActivity : ComponentActivity(), HomeActions {
                     navigate = ::navigate,
                     openSystemSettings = { startSafely(Intent(Settings.ACTION_SETTINGS)) },
                     info = info,
+                    onEditConfig = { transform -> container.edit { update(transform) } },
+                )
+                Screen.Backup -> BackupScreen(cfg, container, ::navigate)
+                is Screen.BackupExport -> BackupExportScreen(screen.themeOnly, cfg, container, ::back)
+                Screen.BackupImportPicker -> FilePickerScreen(
+                    title = "Restaurar backup ou tema",
+                    media = container.media,
+                    extensions = setOf("zip"),
+                    onPicked = ::restoreBackup,
+                    fileIcon = "📦",
                 )
                 Screen.Categories -> CategoriesScreen(cfg, container, ::navigate)
+                is Screen.CategoryEdit -> CategoryEditScreen(screen.categoryId, cfg, container, ::navigate, ::back)
                 is Screen.CategoryApps -> CategoryAppsScreen(screen.categoryId, cfg, appList, container)
                 Screen.Wallpaper -> WallpaperSettingsScreen(cfg, container, ::navigate, ::nextWallpaperPhoto)
                 Screen.WallpaperImagePicker -> FilePickerScreen(
@@ -190,6 +228,19 @@ class MainActivity : ComponentActivity(), HomeActions {
                     },
                 )
             }
+
+            // Proteção de tela: escurece a tela inicial parada; qualquer tecla acorda.
+            val idleMinutes = cfg.idleDimMinutes
+            val onHome = backStack.last() == Screen.Home
+            LaunchedEffect(lastInput, idleMinutes, onHome, resumeTick) {
+                dimmed = false
+                if (idleMinutes > 0 && onHome) {
+                    delay(idleMinutes * 60_000L)
+                    dimmed = true
+                }
+            }
+            val dim by animateFloatAsState(if (dimmed) 0.8f else 0f, tween(if (dimmed) 3_000 else 300), label = "dim")
+            if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
         }
     }
 
@@ -216,6 +267,20 @@ class MainActivity : ComponentActivity(), HomeActions {
                 withContext(Dispatchers.Main) { back() }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) { toast("Não foi possível usar a imagem: ${e.message}") }
+            }
+        }
+    }
+
+    private fun restoreBackup(file: File) {
+        container.scope.launch {
+            try {
+                val kind = withContext(Dispatchers.IO) { container.restore(file) }
+                withContext(Dispatchers.Main) {
+                    toast(if (kind == BackupManager.Kind.THEME) "Tema aplicado" else "Backup restaurado")
+                    back()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { toast("Não foi possível restaurar: ${e.message}") }
             }
         }
     }

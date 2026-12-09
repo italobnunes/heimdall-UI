@@ -213,6 +213,18 @@ Requisitos: RF-60, RF-61 (por USB ou armazenamento; o servidor web fica com o RF
 ### Fase 5: Paridade restante
 Requisitos: RF-05, RF-06, RF-09, RF-23, RF-24, RF-70 a RF-77.
 
+**Parte A: concluída** (v0.5.0). Testada no emulador Android TV 9.
+- RF-05 ordenação, RF-06 fileira ou grade com limites, RF-09 categoria inicial.
+- RF-23 abrir ao ligar (`BOOT_COMPLETED`) e ao sair do standby (pelo serviço de acessibilidade).
+- RF-24 já existia (desligar a interceptação da tecla Home).
+- RF-72 backup em `.zip` e backup automático diário; RF-73 temas (só a parte visual).
+- RF-76 proteção de tela.
+- Gravar na memória da TV pede `WRITE_EXTERNAL_STORAGE` (só até o Android 9). Nos pendrives, o arquivo vai para a
+  pasta do app (`Android/data/io.github.italobnunes.heimdall/files`), a única gravável sem permissão especial.
+
+**Parte B: pendente.** RF-70 entradas HDMI, RF-71 controle parental, RF-74 canais e RF-75 notificações (a validar:
+podem exigir permissões de sistema). RF-77 (idiomas) foi para a Fase 6, junto com a tradução.
+
 ### Fase 6: Polimento e release
 - Otimizações para o Mi Stick, tradução e chave de assinatura de release.
 - README com instruções de instalação e um changelog.

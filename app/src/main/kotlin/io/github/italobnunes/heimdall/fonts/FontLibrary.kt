@@ -53,6 +53,9 @@ class FontLibrary(private val context: Context) {
 
     fun preload(ids: Collection<String>) = ids.forEach { load(it) }
 
+    /** Depois de restaurar um backup: os arquivos podem ter mudado. */
+    fun forgetAll() = cache.clear()
+
     private fun create(id: String): FontFamily = when (id) {
         "system:serif" -> FontFamily.Serif
         "system:mono" -> FontFamily.Monospace

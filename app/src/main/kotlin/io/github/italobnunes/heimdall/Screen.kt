@@ -10,7 +10,11 @@ sealed interface Screen {
     data object Home : Screen
     data object Settings : Screen
     data object Categories : Screen
+    data class CategoryEdit(val categoryId: String) : Screen
     data class CategoryApps(val categoryId: String) : Screen
+    data object Backup : Screen
+    data class BackupExport(val themeOnly: Boolean) : Screen
+    data object BackupImportPicker : Screen
     data object Wallpaper : Screen
     data object WallpaperImagePicker : Screen
     data object WallpaperFolderPicker : Screen

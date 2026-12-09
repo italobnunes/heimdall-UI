@@ -12,6 +12,12 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <!-- Abrir a tela de desinstalação de um app pelo menu do card -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Abrir o Heimdall ao ligar a TV -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Salvar backups na pasta Heimdall da memória da TV (Android 9 e anteriores) -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <!-- Visibilidade de pacotes (Android 11+): listar apps e launchers -->
     <queries>
@@ -69,6 +75,15 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Abre o Heimdall quando a TV termina de ligar -->
+        <receiver
+            android:name=".homekey.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Serviço de acessibilidade que assume o botão Home -->
         <service

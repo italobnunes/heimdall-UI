@@ -1,11 +1,13 @@
 package io.github.italobnunes.heimdall.homekey
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
-import io.github.italobnunes.heimdall.MainActivity
 import io.github.italobnunes.heimdall.container
 import io.github.italobnunes.heimdall.core.model.HomeKeyConfig
 import kotlinx.coroutines.MainScope
@@ -26,12 +28,20 @@ class HomeKeyService : AccessibilityService() {
     private var stockLaunchers: Set<String> = emptySet()
     private var lastLaunch = 0L
 
+    /** Saída do standby: a tela liga de novo. */
+    private val screenOn = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (settings.openOnWake) openHeimdall()
+        }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         stockLaunchers = HomeLaunchers.stockLauncherPackages(this)
         scope.launch {
             container.config.filterNotNull().collect { settings = it.homeKey }
         }
+        registerReceiver(screenOn, IntentFilter(Intent.ACTION_SCREEN_ON))
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
@@ -51,17 +61,13 @@ class HomeKeyService : AccessibilityService() {
         val now = SystemClock.elapsedRealtime()
         if (now - lastLaunch < 600) return // evita abrir duas vezes seguidas
         lastLaunch = now
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-        )
+        HomeLaunchers.openHeimdall(this)
     }
 
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(screenOn) }
         scope.cancel()
         super.onDestroy()
     }

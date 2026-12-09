@@ -52,6 +52,12 @@ class ConfigRepository(context: Context, scope: CoroutineScope) {
 
     val config: Flow<LauncherConfig> = store.data
 
+    /** Texto JSON da configuração (para o backup). */
+    fun toJson(config: LauncherConfig): String = json.encodeToString(LauncherConfig.serializer(), config)
+
+    /** @throws SerializationException se o texto não for uma configuração válida. */
+    fun fromJson(text: String): LauncherConfig = json.decodeFromString(LauncherConfig.serializer(), text)
+
     suspend fun update(transform: (LauncherConfig) -> LauncherConfig) {
         store.updateData(transform)
     }

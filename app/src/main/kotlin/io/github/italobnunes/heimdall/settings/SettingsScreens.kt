@@ -22,6 +22,8 @@ import io.github.italobnunes.heimdall.ui.SettingsPage
 /** Próximo valor de uma lista circular (para itens que alternam opções a cada OK). */
 fun <T> List<T>.next(current: T): T = this[(indexOf(current) + 1).mod(size)]
 
+private val IDLE_STEPS = listOf(0, 5, 10, 30, 60)
+
 @Composable
 fun SettingsMainScreen(
     config: LauncherConfig,
@@ -29,6 +31,7 @@ fun SettingsMainScreen(
     navigate: (Screen) -> Unit,
     openSystemSettings: () -> Unit,
     info: BuildConfigInfo,
+    onEditConfig: ((LauncherConfig) -> LauncherConfig) -> Unit,
 ) {
     SettingsPage("Ajustes", "Heimdall UI ${info.versionName}") {
         item { SettingItem("Categorias", "${config.categories.size}", "Criar, renomear, ordenar e escolher apps") { navigate(Screen.Categories) } }
@@ -43,6 +46,16 @@ fun SettingsMainScreen(
         }
         item { SettingItem("Relógio", config.clock.format.label) { navigate(Screen.Clock) } }
         item { SettingItem("Apps ocultos", "${config.hiddenApps.size}") { navigate(Screen.HiddenApps) } }
+        item {
+            SettingItem(
+                "Proteção de tela",
+                if (config.idleDimMinutes == 0) "Desligada" else "Após ${config.idleDimMinutes} min",
+                "Escurece a tela inicial parada, contra marcas na tela (burn-in). Aperte OK para alternar",
+            ) {
+                onEditConfig { it.copy(idleDimMinutes = IDLE_STEPS.next(IDLE_STEPS.minBy { s -> kotlin.math.abs(s - it.idleDimMinutes) })) }
+            }
+        }
+        item { SettingItem("Backup e temas", description = "Salvar, restaurar e compartilhar a configuração") { navigate(Screen.Backup) } }
         item {
             SettingItem(
                 "Botão Home",

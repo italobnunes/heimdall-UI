@@ -23,6 +23,18 @@ data class LauncherConfig(
     val clock: ClockConfig = ClockConfig(),
     val fonts: FontConfig = FontConfig(),
     val homeKey: HomeKeyConfig = HomeKeyConfig(),
+    /** Categoria focada ao abrir e ao apertar Home; null = a primeira. */
+    val startCategoryId: String? = null,
+    /** Minutos sem uso até atenuar a tela (proteção contra burn-in); 0 = desligado. */
+    val idleDimMinutes: Int = 0,
+    val backup: BackupConfig = BackupConfig(),
+)
+
+@Serializable
+data class BackupConfig(
+    /** Backup automático diário na pasta Heimdall da memória da TV. */
+    val auto: Boolean = false,
+    val lastAuto: Long = 0,
 )
 
 @Serializable
@@ -32,6 +44,12 @@ data class Category(
     val type: CategoryType,
     /** Só usado em categorias CUSTOM: ordem manual dos apps. */
     val appKeys: List<String> = emptyList(),
+    val sort: CategorySort = CategorySort.DEFAULT,
+    val layout: CategoryLayout = CategoryLayout.ROW,
+    /** Máximo de apps exibidos; 0 = sem limite. */
+    val maxItems: Int = 0,
+    /** Grade: máximo de linhas; 0 = sem limite. */
+    val maxRows: Int = 0,
 ) {
     companion object {
         const val FAVORITES_ID = "favorites"
@@ -53,6 +71,19 @@ enum class CategoryType(val label: String) {
     TV_APPS("Apps de TV"),
     ALL_APPS("Todos os apps"),
 }
+
+@Serializable
+enum class CategorySort(val label: String) {
+    /** Manual nas personalizadas; a ordem natural nas automáticas. */
+    DEFAULT("Padrão"),
+    NAME("A–Z"),
+    RECENT("Último uso"),
+    MOST_USED("Mais usados"),
+    RANDOM("Aleatória"),
+}
+
+@Serializable
+enum class CategoryLayout(val label: String) { ROW("Fileira"), GRID("Grade") }
 
 @Serializable
 data class AppUsage(val launchCount: Int = 0, val lastLaunched: Long = 0)
@@ -166,4 +197,6 @@ data class HomeKeyConfig(
     val interceptKey: Boolean = true,
     /** Reabrir o Heimdall quando o launcher de fábrica aparecer. */
     val replaceStockLauncher: Boolean = true,
+    /** Abrir o Heimdall ao ligar a TV e ao sair do standby. */
+    val openOnWake: Boolean = true,
 )
