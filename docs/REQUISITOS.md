@@ -40,7 +40,7 @@ Criar um launcher **próprio e gratuito** para Android TV e Google TV. Ele deve 
 | Interface | Jetpack Compose + `androidx.tv:tv-material` | Componentes de TV com foco por D-pad |
 | Imagens e GIFs | Coil 3 com decoders de GIF, WebP animado e APNG | Leve e com cache configurável |
 | Vídeo | AndroidX Media3 (ExoPlayer) | Loop, cache, streams HLS/DASH/RTSP e túnel de hardware |
-| Persistência | DataStore (preferências) + Room (categorias, cards, overrides) | Configuração tipada e fácil de migrar |
+| Persistência | DataStore com um único arquivo JSON (kotlinx.serialization) | Configuração tipada, fácil de exportar/importar no backup (RF-72); Room só se o volume de dados crescer |
 | Cores dinâmicas | `androidx.palette` | Extrai cores do wallpaper |
 | Build | Gradle Kotlin DSL + version catalog | |
 | Injeção de dependência | Manual (AppContainer) na fase 1; Hilt se o projeto crescer | Mantém a base simples |

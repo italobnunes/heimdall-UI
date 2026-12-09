@@ -1,0 +1,18 @@
+package io.github.italobnunes.heimdall
+
+/** Informações da versão instalada, exibidas nos Ajustes. */
+data class BuildConfigInfo(val versionName: String)
+
+/** Telas do launcher; a pilha de navegação fica na MainActivity. */
+sealed interface Screen {
+    data object Home : Screen
+    data object Settings : Screen
+    data object Categories : Screen
+    data class CategoryApps(val categoryId: String) : Screen
+    data object Wallpaper : Screen
+    data object WallpaperImagePicker : Screen
+    data object Cards : Screen
+    data object Clock : Screen
+    data object HiddenApps : Screen
+    data object HomeButton : Screen
+}

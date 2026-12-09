@@ -1,130 +1,224 @@
 package io.github.italobnunes.heimdall.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
-import androidx.tv.material3.Card
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.italobnunes.heimdall.core.data.AppVisuals
 import io.github.italobnunes.heimdall.core.model.AppEntry
-import kotlinx.coroutines.Dispatchers
+import io.github.italobnunes.heimdall.core.model.Category
+import io.github.italobnunes.heimdall.core.model.CategoryType
+import io.github.italobnunes.heimdall.core.model.ClockConfig
+import io.github.italobnunes.heimdall.core.model.ClockFormat
+import io.github.italobnunes.heimdall.core.model.LauncherConfig
+import io.github.italobnunes.heimdall.ui.MenuOption
+import io.github.italobnunes.heimdall.ui.OptionsDialog
+import io.github.italobnunes.heimdall.ui.TextInputDialog
+import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 
-/**
- * Tela inicial da Fase 0: relógio, lista simples de apps e atalho para as configurações.
- * Serve para validar instalação, foco pelo D-pad e abertura de apps nos aparelhos.
- */
+/** Ações que a tela inicial dispara (implementadas na Activity). */
+interface HomeActions {
+    fun launch(app: AppEntry)
+    fun openSettings()
+    fun openAppInfo(app: AppEntry)
+    fun uninstall(app: AppEntry)
+    fun hide(app: AppEntry)
+    fun rename(app: AppEntry, label: String)
+    fun addToCategory(categoryId: String, app: AppEntry)
+    fun removeFromCategory(categoryId: String, app: AppEntry)
+    fun moveInCategory(categoryId: String, app: AppEntry, delta: Int)
+}
+
+private sealed interface MenuState {
+    data class Main(val app: AppEntry, val category: Category) : MenuState
+    data class AddTo(val app: AppEntry) : MenuState
+    data class Rename(val app: AppEntry) : MenuState
+}
+
+private val textShadow = Shadow(Color.Black, blurRadius = 8f)
+
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun HomeScreen(
-    loadApps: () -> List<AppEntry>,
-    onAppClick: (AppEntry) -> Unit,
-    onOpenSystemSettings: () -> Unit,
+    config: LauncherConfig,
+    rows: List<HomeRow>,
+    visuals: AppVisuals,
+    homeTick: Int,
+    actions: HomeActions,
 ) {
-    val apps by produceState<List<AppEntry>?>(initialValue = null) {
-        value = withContext(Dispatchers.IO) { loadApps() }
+    val firstCard = remember { FocusRequester() }
+    var menu by remember { mutableStateOf<MenuState?>(null) }
+
+    Column(Modifier.fillMaxSize()) {
+        TopBar(config.clock, onOpenSettings = actions::openSettings)
+
+        if (rows.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Procurando apps…", color = Color.White)
+            }
+        }
+
+        LazyColumn(
+            contentPadding = PaddingValues(bottom = 48.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            itemsIndexed(rows, key = { _, row -> row.category.id }) { rowIndex, row ->
+                Column {
+                    Text(
+                        text = row.category.name,
+                        style = MaterialTheme.typography.titleLarge.copy(shadow = textShadow),
+                        color = Color.White,
+                        modifier = Modifier.padding(start = 48.dp, bottom = 4.dp),
+                    )
+                    LazyRow(
+                        modifier = Modifier.focusRestorer(),
+                        contentPadding = PaddingValues(horizontal = 48.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(22.dp),
+                    ) {
+                        items(row.apps, key = { it.key }) { app ->
+                            val isFirst = rowIndex == 0 && app == row.apps.first()
+                            AppCard(
+                                app = app,
+                                style = config.cards,
+                                visuals = visuals,
+                                onClick = { actions.launch(app) },
+                                onLongClick = { menu = MenuState.Main(app, row.category) },
+                                modifier = if (isFirst) Modifier.focusRequester(firstCard) else Modifier,
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 48.dp, vertical = 27.dp),
-    ) {
-        TopBar()
-        Spacer(Modifier.height(32.dp))
+    // Foco no primeiro card ao abrir e sempre que o botão Home for apertado.
+    val hasRows = rows.isNotEmpty()
+    LaunchedEffect(homeTick, hasRows) {
+        if (hasRows) {
+            awaitFrame()
+            runCatching { firstCard.requestFocus() }
+        }
+    }
 
-        Text("Heimdall UI", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
-        Text(
-            text = when (val list = apps) {
-                null -> "Procurando apps…"
-                else -> "Fase 0 · ${list.size} apps encontrados"
+    when (val m = menu) {
+        null -> Unit
+        is MenuState.Main -> OptionsDialog(
+            title = m.app.label,
+            options = buildList {
+                val custom = m.category.type == CategoryType.CUSTOM
+                if (custom) {
+                    add(MenuOption("Mover para a esquerda") { actions.moveInCategory(m.category.id, m.app, -1) })
+                    add(MenuOption("Mover para a direita") { actions.moveInCategory(m.category.id, m.app, +1) })
+                }
+                add(MenuOption("Adicionar a uma categoria…") { menu = MenuState.AddTo(m.app) })
+                if (custom) add(MenuOption("Remover de \"${m.category.name}\"") { actions.removeFromCategory(m.category.id, m.app) })
+                add(MenuOption("Renomear…") { menu = MenuState.Rename(m.app) })
+                add(MenuOption("Ocultar app") { actions.hide(m.app) })
+                add(MenuOption("Informações do app") { actions.openAppInfo(m.app) })
+                add(MenuOption("Desinstalar") { actions.uninstall(m.app) })
             },
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            onDismiss = { if (menu === m) menu = null },
         )
-
-        Spacer(Modifier.height(32.dp))
-
-        apps?.let { list -> AppRow(list, onAppClick) }
-
-        Spacer(Modifier.height(32.dp))
-        Button(onClick = onOpenSystemSettings) { Text("Configurações da TV") }
+        is MenuState.AddTo -> {
+            val targets = config.categories.filter { it.type == CategoryType.CUSTOM && m.app.key !in it.appKeys }
+            OptionsDialog(
+                title = "Adicionar \"${m.app.label}\" a…",
+                options = if (targets.isEmpty()) {
+                    listOf(MenuOption("Nenhuma categoria disponível (crie uma em Ajustes › Categorias)") {})
+                } else {
+                    targets.map { cat -> MenuOption(cat.name) { actions.addToCategory(cat.id, m.app) } }
+                },
+                onDismiss = { if (menu === m) menu = null },
+            )
+        }
+        is MenuState.Rename -> TextInputDialog(
+            title = "Novo nome para o app",
+            initial = m.app.label,
+            onConfirm = { actions.rename(m.app, it) },
+            onDismiss = { if (menu === m) menu = null },
+        )
     }
 }
 
 @Composable
-private fun TopBar() {
+private fun TopBar(clock: ClockConfig, onOpenSettings: () -> Unit) {
     val now by produceState(Date()) {
         while (true) {
             value = Date()
             delay(1_000)
         }
     }
-    val timeFormat = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
-    val dateFormat = remember { DateFormat.getDateInstance(DateFormat.FULL) }
-
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        Column(horizontalAlignment = Alignment.End) {
-            Text(timeFormat.format(now), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
-            Text(dateFormat.format(now), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val timeFormat = remember(clock.format) {
+        when (clock.format) {
+            ClockFormat.SYSTEM -> DateFormat.getTimeInstance(DateFormat.SHORT)
+            ClockFormat.H24 -> SimpleDateFormat("HH:mm")
+            ClockFormat.H12 -> SimpleDateFormat("h:mm a")
         }
     }
-}
+    val dateFormat = remember {
+        val locale = Locale.getDefault()
+        SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
+    }
 
-@Composable
-private fun AppRow(apps: List<AppEntry>, onAppClick: (AppEntry) -> Unit) {
-    val firstFocus = remember { FocusRequester() }
-
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        items(apps, key = { it.key }) { app ->
-            val isFirst = app == apps.first()
-            Card(
-                onClick = { onAppClick(app) },
-                modifier = Modifier
-                    .size(width = 196.dp, height = 110.dp)
-                    .then(if (isFirst) Modifier.focusRequester(firstFocus) else Modifier),
-            ) {
-                Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = app.label,
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 48.dp, end = 48.dp, top = 24.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Button(onClick = onOpenSettings) { Text("⚙  Ajustes") }
+        Spacer(Modifier.weight(1f))
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                timeFormat.format(now),
+                style = MaterialTheme.typography.displaySmall.copy(shadow = textShadow),
+                color = Color.White,
+            )
+            if (clock.showDate) {
+                Text(
+                    dateFormat.format(now).replaceFirstChar { it.uppercase() },
+                    style = MaterialTheme.typography.titleSmall.copy(shadow = textShadow),
+                    color = Color.White.copy(alpha = 0.85f),
+                )
             }
         }
+        Spacer(Modifier.width(0.dp))
     }
-
-    // Foco inicial no primeiro app, para o controle remoto funcionar de imediato.
-    LaunchedEffect(apps.isNotEmpty()) {
-        if (apps.isNotEmpty()) runCatching { firstFocus.requestFocus() }
-    }
+    Spacer(Modifier.height(4.dp))
 }

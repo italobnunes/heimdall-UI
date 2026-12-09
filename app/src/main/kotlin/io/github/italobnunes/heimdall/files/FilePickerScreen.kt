@@ -1,0 +1,105 @@
+package io.github.italobnunes.heimdall.files
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import io.github.italobnunes.heimdall.core.data.MediaStorage
+import io.github.italobnunes.heimdall.ui.SettingItem
+import io.github.italobnunes.heimdall.ui.SettingNote
+import io.github.italobnunes.heimdall.ui.SettingsPage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+private data class Entry(val file: File, val label: String, val isDir: Boolean)
+
+/**
+ * Navegador de arquivos próprio, feito para o controle remoto.
+ * Não depende do seletor do sistema, que falta em muitas TVs.
+ */
+@Composable
+fun FilePickerScreen(
+    title: String,
+    media: MediaStorage,
+    extensions: Set<String>,
+    onPicked: (File) -> Unit,
+) {
+    val context = LocalContext.current
+    val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
+    var granted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
+    }
+    val requestPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
+    LaunchedEffect(Unit) { if (!granted) requestPermission.launch(permission) }
+
+    // null = lista de unidades (raízes)
+    var dir by remember { mutableStateOf<File?>(null) }
+    val roots by produceState(emptyList<MediaStorage.Root>(), granted) {
+        value = withContext(Dispatchers.IO) { media.roots() }
+    }
+    val entries by produceState<List<Entry>?>(null, dir, granted) {
+        value = null
+        val current = dir ?: return@produceState
+        value = withContext(Dispatchers.IO) {
+            (current.listFiles() ?: emptyArray())
+                .filter { !it.isHidden && (it.isDirectory || it.extension.lowercase() in extensions) }
+                .sortedWith(compareBy<File>({ !it.isDirectory }, { it.name.lowercase() }))
+                .map { Entry(it, it.name, it.isDirectory) }
+        }
+    }
+
+    BackHandler(enabled = dir != null) {
+        val current = dir
+        dir = if (current == null || roots.any { it.dir == current }) null else current.parentFile
+    }
+
+    SettingsPage(
+        title = title,
+        subtitle = dir?.absolutePath ?: "Escolha uma unidade",
+        focusKey = listOf(granted, dir, entries == null, roots.size),
+    ) {
+        if (!granted) {
+            item { SettingNote("O Heimdall precisa de permissão para ler suas imagens.") }
+            item { SettingItem("Conceder permissão") { requestPermission.launch(permission) } }
+            return@SettingsPage
+        }
+        val current = dir
+        if (current == null) {
+            if (roots.isEmpty()) item { SettingNote("Nenhuma unidade encontrada.") }
+            items(roots, key = { it.dir.absolutePath }) { root ->
+                SettingItem("💾  ${root.label}", description = root.dir.absolutePath) { dir = root.dir }
+            }
+        } else {
+            item {
+                SettingItem("⬅  Voltar") {
+                    dir = if (roots.any { it.dir == current }) null else current.parentFile
+                }
+            }
+            val list = entries
+            when {
+                list == null -> item { SettingNote("Carregando…") }
+                list.isEmpty() -> item { SettingNote("Nenhuma pasta ou imagem aqui.") }
+                else -> items(list, key = { it.file.absolutePath }) { e ->
+                    if (e.isDir) {
+                        SettingItem("📁  ${e.label}") { dir = e.file }
+                    } else {
+                        SettingItem("🖼  ${e.label}", value = "${e.file.length() / 1024} KB") { onPicked(e.file) }
+                    }
+                }
+            }
+        }
+    }
+}

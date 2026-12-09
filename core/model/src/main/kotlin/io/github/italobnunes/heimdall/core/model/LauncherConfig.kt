@@ -1,0 +1,104 @@
+package io.github.italobnunes.heimdall.core.model
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Toda a configuração do launcher, salva como JSON.
+ * Novos campos devem ter valor padrão, para que configurações antigas continuem válidas.
+ */
+@Serializable
+data class LauncherConfig(
+    val version: Int = 1,
+    /** false até a primeira carga de apps preencher a categoria Favoritos. */
+    val seeded: Boolean = false,
+    val categories: List<Category> = Category.defaults(),
+    val hiddenApps: Set<String> = emptySet(),
+    /** Nome personalizado por app (chave = AppEntry.key). */
+    val customLabels: Map<String, String> = emptyMap(),
+    val usage: Map<String, AppUsage> = emptyMap(),
+    val wallpaper: WallpaperConfig = WallpaperConfig(),
+    val cards: CardStyle = CardStyle(),
+    val clock: ClockConfig = ClockConfig(),
+    val homeKey: HomeKeyConfig = HomeKeyConfig(),
+)
+
+@Serializable
+data class Category(
+    val id: String,
+    val name: String,
+    val type: CategoryType,
+    /** Só usado em categorias CUSTOM: ordem manual dos apps. */
+    val appKeys: List<String> = emptyList(),
+) {
+    companion object {
+        const val FAVORITES_ID = "favorites"
+
+        fun defaults() = listOf(
+            Category(FAVORITES_ID, "Favoritos", CategoryType.CUSTOM),
+            Category("recent", "Recentes", CategoryType.RECENT),
+            Category("tv", "Apps de TV", CategoryType.TV_APPS),
+            Category("all", "Todos os apps", CategoryType.ALL_APPS),
+        )
+    }
+}
+
+@Serializable
+enum class CategoryType(val label: String) {
+    CUSTOM("Personalizada"),
+    RECENT("Recentes"),
+    MOST_USED("Mais usados"),
+    TV_APPS("Apps de TV"),
+    ALL_APPS("Todos os apps"),
+}
+
+@Serializable
+data class AppUsage(val launchCount: Int = 0, val lastLaunched: Long = 0)
+
+@Serializable
+data class WallpaperConfig(
+    val type: WallpaperType = WallpaperType.GRADIENT,
+    /** Cor ARGB para COLOR; índice do degradê para GRADIENT. */
+    val color: Long = 0xFF0B1020,
+    val gradientIndex: Int = 0,
+    /** Caminho da cópia local da imagem (dentro do armazenamento do app). */
+    val imagePath: String? = null,
+    /** Escurecimento sobre o wallpaper, 0.0 a 0.9. */
+    val dim: Float = 0.35f,
+)
+
+@Serializable
+enum class WallpaperType(val label: String) { COLOR("Cor sólida"), GRADIENT("Degradê"), IMAGE("Imagem") }
+
+@Serializable
+data class CardStyle(
+    val shape: CardShape = CardShape.BANNER,
+    val size: CardSize = CardSize.MEDIUM,
+    val cornerRadius: Int = 12,
+    val labelMode: LabelMode = LabelMode.FOCUSED,
+)
+
+@Serializable
+enum class CardShape(val label: String) { BANNER("Banner 16:9"), ICON("Ícone quadrado") }
+
+@Serializable
+enum class CardSize(val label: String) { SMALL("Pequeno"), MEDIUM("Médio"), LARGE("Grande") }
+
+@Serializable
+enum class LabelMode(val label: String) { ALWAYS("Sempre"), FOCUSED("Só no foco"), NEVER("Nunca") }
+
+@Serializable
+data class ClockConfig(
+    val format: ClockFormat = ClockFormat.SYSTEM,
+    val showDate: Boolean = true,
+)
+
+@Serializable
+enum class ClockFormat(val label: String) { SYSTEM("Padrão do sistema"), H24("24 horas"), H12("12 horas") }
+
+@Serializable
+data class HomeKeyConfig(
+    /** Interceptar a tecla Home pelo serviço de acessibilidade. */
+    val interceptKey: Boolean = true,
+    /** Reabrir o Heimdall quando o launcher de fábrica aparecer. */
+    val replaceStockLauncher: Boolean = true,
+)

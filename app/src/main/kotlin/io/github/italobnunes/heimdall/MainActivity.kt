@@ -2,55 +2,196 @@ package io.github.italobnunes.heimdall
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import io.github.italobnunes.heimdall.core.data.AppRepository
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.italobnunes.heimdall.core.data.MediaStorage
 import io.github.italobnunes.heimdall.core.model.AppEntry
+import io.github.italobnunes.heimdall.core.model.WallpaperType
 import io.github.italobnunes.heimdall.core.ui.HeimdallTheme
+import io.github.italobnunes.heimdall.files.FilePickerScreen
+import io.github.italobnunes.heimdall.home.HomeActions
 import io.github.italobnunes.heimdall.home.HomeScreen
+import io.github.italobnunes.heimdall.home.WallpaperLayer
+import io.github.italobnunes.heimdall.home.buildRows
+import io.github.italobnunes.heimdall.homekey.HomeButtonScreen
+import io.github.italobnunes.heimdall.homekey.HomeLaunchers
+import io.github.italobnunes.heimdall.settings.CardSettingsScreen
+import io.github.italobnunes.heimdall.settings.CategoriesScreen
+import io.github.italobnunes.heimdall.settings.CategoryAppsScreen
+import io.github.italobnunes.heimdall.settings.ClockSettingsScreen
+import io.github.italobnunes.heimdall.settings.HiddenAppsScreen
+import io.github.italobnunes.heimdall.settings.SettingsMainScreen
+import io.github.italobnunes.heimdall.settings.WallpaperSettingsScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), HomeActions {
 
-    private val appRepository by lazy { AppRepository(applicationContext) }
+    private val backStack = mutableStateListOf<Screen>(Screen.Home)
+    private var homeTick by mutableIntStateOf(0)
+    private var serviceEnabled by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContent { HeimdallTheme { LauncherRoot() } }
+    }
 
-        // Na tela inicial, "Voltar" não deve fechar o launcher.
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = Unit
-        })
+    override fun onResume() {
+        super.onResume()
+        serviceEnabled = HomeLaunchers.isServiceEnabled(this)
+    }
 
-        setContent {
-            HeimdallTheme {
-                HomeScreen(
-                    loadApps = appRepository::loadLaunchableApps,
-                    onAppClick = ::launchApp,
-                    onOpenSystemSettings = { startSafely(Intent(Settings.ACTION_SETTINGS)) },
+    /** Botão Home apertado com o launcher já aberto: volta ao início. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        backStack.clear()
+        backStack.add(Screen.Home)
+        homeTick++
+    }
+
+    private fun navigate(screen: Screen) {
+        backStack.add(screen)
+    }
+
+    private fun back() {
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+    }
+
+    @Composable
+    private fun LauncherRoot() {
+        val config by container.config.collectAsStateWithLifecycle()
+        val apps by container.apps.collectAsStateWithLifecycle()
+        val info = remember { BuildConfigInfo(packageManager.getPackageInfo(packageName, 0).versionName ?: "") }
+
+        Box(Modifier.fillMaxSize().background(Color(0xFF0B1020))) {
+            val cfg = config ?: return@Box
+            val appList = apps.orEmpty()
+            WallpaperLayer(cfg.wallpaper)
+
+            // Na tela inicial, Voltar não faz nada; nas demais, volta uma tela.
+            BackHandler { back() }
+
+            when (val screen = backStack.last()) {
+                Screen.Home -> {
+                    val rows = remember(cfg, appList) { buildRows(cfg, appList) }
+                    HomeScreen(cfg, rows, container.visuals, homeTick, this@MainActivity)
+                }
+                Screen.Settings -> SettingsMainScreen(
+                    config = cfg,
+                    homeButtonActive = serviceEnabled,
+                    navigate = ::navigate,
+                    openSystemSettings = { startSafely(Intent(Settings.ACTION_SETTINGS)) },
+                    info = info,
+                )
+                Screen.Categories -> CategoriesScreen(cfg, container, ::navigate)
+                is Screen.CategoryApps -> CategoryAppsScreen(screen.categoryId, cfg, appList, container)
+                Screen.Wallpaper -> WallpaperSettingsScreen(cfg, container, ::navigate)
+                Screen.WallpaperImagePicker -> FilePickerScreen(
+                    title = "Escolher imagem",
+                    media = container.media,
+                    extensions = MediaStorage.IMAGE_EXTENSIONS,
+                    onPicked = ::useWallpaperImage,
+                )
+                Screen.Cards -> CardSettingsScreen(cfg, container)
+                Screen.Clock -> ClockSettingsScreen(cfg, container)
+                Screen.HiddenApps -> HiddenAppsScreen(cfg, appList, container)
+                Screen.HomeButton -> HomeButtonScreen(
+                    config = cfg,
+                    serviceEnabled = serviceEnabled,
+                    container = container,
+                    openAccessibilitySettings = {
+                        if (!startSafely(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), quiet = true)) {
+                            startSafely(Intent(Settings.ACTION_SETTINGS))
+                        }
+                    },
+                    openHomeSettings = {
+                        if (!startSafely(Intent(Settings.ACTION_HOME_SETTINGS), quiet = true)) {
+                            toast("Esta TV não permite trocar a tela inicial pelo menu. Use o serviço de acessibilidade.")
+                        }
+                    },
                 )
             }
         }
     }
 
-    private fun launchApp(app: AppEntry) {
-        startSafely(
+    private fun useWallpaperImage(file: File) {
+        container.scope.launch {
+            try {
+                val copy = withContext(Dispatchers.IO) { container.media.importWallpaper(file) }
+                container.configRepository.update {
+                    it.copy(wallpaper = it.wallpaper.copy(type = WallpaperType.IMAGE, imagePath = copy.absolutePath))
+                }
+                withContext(Dispatchers.Main) { back() }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { toast("Não foi possível usar a imagem: ${e.message}") }
+            }
+        }
+    }
+
+    // ---- HomeActions -------------------------------------------------------
+
+    override fun launch(app: AppEntry) {
+        val opened = startSafely(
             Intent(Intent.ACTION_MAIN)
                 .setClassName(app.packageName, app.activityName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
         )
+        if (opened) container.edit { recordLaunch(app.key) }
     }
 
-    private fun startSafely(intent: Intent) {
-        try {
-            startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "Não foi possível abrir", Toast.LENGTH_SHORT).show()
-        } catch (e: SecurityException) {
-            Toast.makeText(this, "Sem permissão para abrir", Toast.LENGTH_SHORT).show()
-        }
+    override fun openSettings() = navigate(Screen.Settings)
+
+    override fun openAppInfo(app: AppEntry) {
+        startSafely(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null)))
     }
+
+    override fun uninstall(app: AppEntry) {
+        startSafely(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null)))
+    }
+
+    override fun hide(app: AppEntry) = container.edit { setHidden(app.key, true) }
+
+    override fun rename(app: AppEntry, label: String) = container.edit { setCustomLabel(app.key, label) }
+
+    override fun addToCategory(categoryId: String, app: AppEntry) = container.edit { addToCategory(categoryId, app.key) }
+
+    override fun removeFromCategory(categoryId: String, app: AppEntry) = container.edit { removeFromCategory(categoryId, app.key) }
+
+    override fun moveInCategory(categoryId: String, app: AppEntry, delta: Int) =
+        container.edit { moveInCategory(categoryId, app.key, delta) }
+
+    // ---- utilidades --------------------------------------------------------
+
+    private fun startSafely(intent: Intent, quiet: Boolean = false): Boolean = try {
+        startActivity(intent)
+        true
+    } catch (e: ActivityNotFoundException) {
+        if (!quiet) toast("Não foi possível abrir")
+        false
+    } catch (e: SecurityException) {
+        if (!quiet) toast("Sem permissão para abrir")
+        false
+    }
+
+    private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 }

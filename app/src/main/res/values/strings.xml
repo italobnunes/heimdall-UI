@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Heimdall UI</string>
+    <string name="homekey_service_label">Heimdall UI – botão Home</string>
+    <string name="homekey_service_description">Permite que o Heimdall UI abra quando você aperta o botão Home do controle. O serviço apenas observa a tecla Home e qual app está em primeiro plano; ele não lê o conteúdo das telas nem o que você digita.</string>
 </resources>
