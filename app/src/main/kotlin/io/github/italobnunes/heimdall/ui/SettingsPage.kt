@@ -97,6 +97,17 @@ fun SettingItem(
     )
 }
 
+/** Título de seção dentro de uma página de configurações. */
+@Composable
+fun SettingHeader(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 2.dp),
+    )
+}
+
 /** Texto informativo (não focável) dentro de uma página de configurações. */
 @Composable
 fun SettingNote(text: String, monospace: Boolean = false) {

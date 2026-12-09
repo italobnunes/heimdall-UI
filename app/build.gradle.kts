@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.italobnunes.heimdall"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.2.0"
     }
 
     buildTypes {
@@ -23,6 +23,9 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
+            // Provisório: assinado com a chave de debug para testar o desempenho real nas TVs.
+            // Trocar por uma chave própria antes de distribuir (Fase 6).
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

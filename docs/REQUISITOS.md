@@ -24,7 +24,9 @@ Criar um launcher **próprio e gratuito** para Android TV e Google TV. Ele deve 
 | Dispositivo | Sistema | Pontos de atenção |
 |---|---|---|
 | Xiaomi Mi TV Stick | Android TV 9 (API 28), 1 GB de RAM, SoC Amlogic fraco | Desempenho: vídeo de fundo limitado a 1080p H.264, cache de imagens pequeno, poucas animações simultâneas |
-| TV TCL | Google TV (Android 11 a 14) | A troca do botão Home é restrita; atualizações recentes de firmware já quebraram esse recurso em outros launchers |
+| TV TCL | Android TV 9 (API 28) | Mesma base do Mi Stick: validar desempenho e permissões no Android 9 primeiro |
+
+> Teste principal: emulador **Android TV 9 (API 28)**, o mais próximo dos dois aparelhos. O emulador Google TV 14 serve só como teste secundário.
 
 - **minSdk 26** (Android 8), **targetSdk 36** e **compileSdk 37.2** (exigido pelas bibliotecas AndroidX atuais).
 - Ferramentas de build: AGP 9.5.3 (com Kotlin embutido), Gradle 9.9.3, Kotlin 2.5.0 e JDK 17.
@@ -97,15 +99,15 @@ Prioridades: **P1** = MVP, **P2** = paridade com a referência, **P3** = extras.
 | ID | Requisito | Prior. |
 |---|---|---|
 | RF-30 | Cor sólida, degradê e **imagem local** (PNG, JPG, WebP) | P1 |
-| RF-31 | **GIF animado**, WebP animado e APNG | P2 |
-| RF-32 | **Vídeo local** (MP4, MKV, WebM) com loop, som opcional, retomada da última posição e fade de preto | P2 |
-| RF-33 | **Pasta**, com subpastas, em slideshow aleatório de imagens e vídeos, sem repetir as exibidas há pouco | P2 |
-| RF-34 | Intervalo do slideshow configurável (mínimo de 30 s) e transições (nenhuma, fade, crossfade) | P2 |
-| RF-35 | Modos de exibição: preencher (crop), esticar, ajustar e "ajustar com fundo desfocado" | P2 |
-| RF-36 | Filtros: brilho, contraste, saturação, desfoque e overlay escuro com cor ajustável | P2 |
-| RF-37 | Cores dinâmicas da interface extraídas do wallpaper | P2 |
-| RF-38 | Segurar Play/Pause no controle troca o wallpaper | P2 |
-| RF-39 | Streams por URL: HLS (m3u8), DASH e câmeras RTSP | P3 |
+| RF-31 | ~~GIF animado, WebP animado e APNG~~ — **fora do escopo** (decisão de 09/12/2026: só fotos) | — |
+| RF-32 | ~~Vídeo local~~ — **fora do escopo** (mais leve e rápido sem vídeo) | — |
+| RF-33 | **Slideshow de fotos de uma pasta** (inclui subpastas), em ordem aleatória sem repetir as exibidas há pouco, ou em ordem alfabética | P2 |
+| RF-34 | Intervalo do slideshow configurável (30 s a 1 h) e transição (suave ou nenhuma) | P2 |
+| RF-35 | Modos de exibição: preencher (crop), ajustar (com fundo desfocado) e esticar | P2 |
+| RF-36 | Filtros leves: escurecimento, saturação e desfoque. O desfoque é feito decodificando a foto em miniatura, sem processamento em tempo real | P2 |
+| RF-37 | Cores dinâmicas da interface extraídas do wallpaper | P3 |
+| RF-38 | Botão Play/Pause (ou Avançar) do controle passa para a próxima foto do slideshow | P2 |
+| RF-39 | ~~Streams por URL~~ — **fora do escopo** | — |
 | RF-40 | Seletor de arquivos que funciona na TV: navega pelo armazenamento interno e por USB, sem depender do Photo Picker | P1 |
 | RF-41 | **Extra, não existe na referência:** servidor web local para enviar wallpapers, ícones e fontes do celular para a TV pelo navegador | P3 |
 | RF-42 | Wallpaper diferente por categoria (a validar na referência; aqui seria um extra) | P3 |
@@ -163,6 +165,8 @@ A referência oferece uma fonte global com tamanho e download do Google Fonts. A
 | RNF-05 | Sem anúncios, sem rastreamento e sem conta obrigatória; funciona offline |
 | RNF-06 | Configuração versionada, com migrações e sem perda de dados entre atualizações |
 | RNF-07 | Nada de código, nome, ícones ou assets de terceiros sem licença compatível |
+| RNF-08 | **Privacidade:** o app não declara a permissão `INTERNET` enquanto nenhum recurso precisar dela; nenhum SDK de anúncios, analytics, telemetria ou crash reporting |
+| RNF-09 | **Leveza:** decodificar imagens no tamanho da tela, cache de memória pequeno, nenhum trabalho de fundo com o launcher fora da tela (o slideshow pausa) e testes de desempenho no build release |
 
 ---
 
@@ -183,12 +187,13 @@ Requisitos: RF-01 a RF-04, RF-07, RF-08, RF-10, RF-11, RF-20 a RF-22, RF-30, RF-
 - Configurações básicas.
 - **Pronto quando:** o launcher substitui o de fábrica no uso diário nos dois aparelhos.
 
-### Fase 2: Wallpapers avançados
-Requisitos: RF-31 a RF-38 (e RF-39 e RF-41 se der tempo).
-- Motor de wallpaper em camadas: fonte → decodificação → filtros → overlay.
-- Media3 para vídeo; Coil para GIF e WebP.
-- Slideshow com fila e histórico.
-- Testes de desempenho no Mi Stick.
+### Fase 2: Wallpapers de fotos (fixa ou slideshow)
+Requisitos: RF-33 a RF-36 e RF-38. GIF, vídeo e streams ficaram fora (decisão de 09/12/2026).
+- Foto fixa ou slideshow de uma pasta, com intervalo, ordem e transição suave configuráveis.
+- Modos preencher, ajustar e esticar; escurecimento, saturação e desfoque leve.
+- A pasta é lida no lugar (sem copiar). Se o pendrive for removido, o launcher volta ao degradê.
+- O slideshow pausa quando o launcher não está visível.
+- Testes no emulador Android TV 9 e no build release.
 
 ### Fase 3: Cards e pacotes de ícones
 Requisitos: RF-50 (misto), RF-51 a RF-56 e RF-58.
@@ -213,7 +218,7 @@ Requisitos: RF-05, RF-06, RF-09, RF-23, RF-24, RF-70 a RF-77.
 
 | Risco | Mitigação |
 |---|---|
-| O Google TV bloqueia ou encerra o serviço de acessibilidade (já aconteceu com a referência em 2026) | Oferecer também o modo "launcher padrão" com o comando ADB `pm disable-user` para o launcher de fábrica; documentar como reativar o serviço |
+| O sistema bloqueia ou encerra o serviço de acessibilidade (já aconteceu com a referência em 2026, no Google TV) | Oferecer também o modo "launcher padrão" com o comando ADB `pm disable-user` para o launcher de fábrica; documentar como reativar o serviço |
 | O Mi Stick tem pouca RAM e GPU, e vídeo + blur pode travar | Desfoque pré-processado (não em tempo real), limite de resolução e perfil "dispositivo fraco" automático |
 | Pacotes de ícones de celular precisam ser instalados por sideload | Documentar; o servidor web local (RF-41) facilita |
 | Canais e Watch Next podem exigir permissões de sistema | Validar na Fase 5; recurso opcional |

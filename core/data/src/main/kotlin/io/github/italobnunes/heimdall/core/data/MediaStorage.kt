@@ -33,7 +33,21 @@ class MediaStorage(private val context: Context) {
         return target
     }
 
+    /** Fotos de uma pasta e subpastas (até 3 níveis, no máximo [MAX_PHOTOS]), em ordem de nome. */
+    fun listPhotos(dir: File): List<File> {
+        if (!dir.isDirectory) return emptyList()
+        return dir.walkTopDown()
+            .maxDepth(3)
+            .onEnter { !it.isHidden }
+            .filter { it.isFile && !it.isHidden && it.extension.lowercase() in IMAGE_EXTENSIONS }
+            .take(MAX_PHOTOS)
+            .sortedBy { it.absolutePath.lowercase() }
+            .toList()
+    }
+
     companion object {
-        val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "bmp", "gif")
+        /** Só fotos estáticas: sem GIF/vídeo, para manter o launcher leve. */
+        val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "bmp")
+        const val MAX_PHOTOS = 2000
     }
 }

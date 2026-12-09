@@ -36,6 +36,8 @@ fun FilePickerScreen(
     media: MediaStorage,
     extensions: Set<String>,
     onPicked: (File) -> Unit,
+    /** Modo pasta: mostra só pastas e a opção "Usar esta pasta"; [onPicked] recebe a pasta. */
+    pickFolder: Boolean = false,
 ) {
     val context = LocalContext.current
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -50,12 +52,15 @@ fun FilePickerScreen(
     val roots by produceState(emptyList<MediaStorage.Root>(), granted) {
         value = withContext(Dispatchers.IO) { media.roots() }
     }
+    // Fotos diretamente na pasta atual (no modo pasta, para mostrar a contagem).
+    var photosHere by remember { mutableStateOf(0) }
     val entries by produceState<List<Entry>?>(null, dir, granted) {
         value = null
         val current = dir ?: return@produceState
         value = withContext(Dispatchers.IO) {
-            (current.listFiles() ?: emptyArray())
-                .filter { !it.isHidden && (it.isDirectory || it.extension.lowercase() in extensions) }
+            val all = (current.listFiles() ?: emptyArray()).filter { !it.isHidden }
+            photosHere = all.count { it.isFile && it.extension.lowercase() in extensions }
+            all.filter { it.isDirectory || (!pickFolder && it.extension.lowercase() in extensions) }
                 .sortedWith(compareBy<File>({ !it.isDirectory }, { it.name.lowercase() }))
                 .map { Entry(it, it.name, it.isDirectory) }
         }
@@ -89,9 +94,18 @@ fun FilePickerScreen(
                 }
             }
             val list = entries
+            if (pickFolder && list != null) {
+                item {
+                    SettingItem(
+                        "✔  Usar esta pasta",
+                        value = if (photosHere == 1) "1 foto" else "$photosHere fotos",
+                        description = "Fotos das subpastas também entram no slideshow",
+                    ) { onPicked(current) }
+                }
+            }
             when {
                 list == null -> item { SettingNote("Carregando…") }
-                list.isEmpty() -> item { SettingNote("Nenhuma pasta ou imagem aqui.") }
+                list.isEmpty() -> item { SettingNote(if (pickFolder) "Nenhuma subpasta aqui." else "Nenhuma pasta ou foto aqui.") }
                 else -> items(list, key = { it.file.absolutePath }) { e ->
                     if (e.isDir) {
                         SettingItem("📁  ${e.label}") { dir = e.file }

@@ -10,8 +10,8 @@ import io.github.italobnunes.heimdall.core.model.AppEntry
 /** Carrega (com cache em memória) o banner 16:9 e o ícone de cada app. */
 class AppVisuals(private val context: Context) {
 
-    // ~24 MB de cache: suficiente para ~80 banners 320x180 e muitos ícones.
-    private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
+    // ~12 MB de cache: ~40 banners 320x180 + ícones; pequeno para TVs com 1 GB de RAM.
+    private val cache = object : LruCache<String, Bitmap>(12 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
 

@@ -30,6 +30,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
@@ -62,7 +65,15 @@ interface HomeActions {
     fun addToCategory(categoryId: String, app: AppEntry)
     fun removeFromCategory(categoryId: String, app: AppEntry)
     fun moveInCategory(categoryId: String, app: AppEntry, delta: Int)
+    fun nextWallpaperPhoto()
 }
+
+/** Teclas do controle que passam para a próxima foto do slideshow. */
+private val NEXT_PHOTO_KEYS = setOf(
+    android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+    android.view.KeyEvent.KEYCODE_MEDIA_NEXT,
+    android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+)
 
 private sealed interface MenuState {
     data class Main(val app: AppEntry, val category: Category) : MenuState
@@ -84,7 +95,15 @@ fun HomeScreen(
     val firstCard = remember { FocusRequester() }
     var menu by remember { mutableStateOf<MenuState?>(null) }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .onPreviewKeyEvent { event ->
+                if (event.nativeKeyEvent.keyCode !in NEXT_PHOTO_KEYS) return@onPreviewKeyEvent false
+                if (event.type == KeyEventType.KeyUp) actions.nextWallpaperPhoto()
+                true
+            },
+    ) {
         TopBar(config.clock, onOpenSettings = actions::openSettings)
 
         if (rows.isEmpty()) {

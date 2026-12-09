@@ -1,7 +1,12 @@
 package io.github.italobnunes.heimdall
 
+import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.memory.MemoryCache
 import io.github.italobnunes.heimdall.core.data.AppRepository
 import io.github.italobnunes.heimdall.core.data.AppVisuals
 import io.github.italobnunes.heimdall.core.data.ConfigRepository
@@ -17,8 +22,20 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class HeimdallApp : Application() {
+class HeimdallApp : Application(), SingletonImageLoader.Factory {
     val container by lazy { AppContainer(this) }
+
+    /**
+     * Carregador de imagens econômico: as fotos são arquivos locais, então não há cache em disco;
+     * o cache de memória é pequeno (cabe a foto atual e a próxima do slideshow).
+     */
+    override fun newImageLoader(context: PlatformContext): ImageLoader {
+        val lowRam = (getSystemService(ACTIVITY_SERVICE) as ActivityManager).isLowRamDevice
+        return ImageLoader.Builder(context)
+            .memoryCache { MemoryCache.Builder().maxSizePercent(context, if (lowRam) 0.10 else 0.15).build() }
+            .diskCache(null)
+            .build()
+    }
 }
 
 val Context.container: AppContainer get() = (applicationContext as HeimdallApp).container

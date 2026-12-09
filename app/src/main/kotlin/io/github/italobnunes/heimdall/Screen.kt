@@ -11,6 +11,7 @@ sealed interface Screen {
     data class CategoryApps(val categoryId: String) : Screen
     data object Wallpaper : Screen
     data object WallpaperImagePicker : Screen
+    data object WallpaperFolderPicker : Screen
     data object Cards : Screen
     data object Clock : Screen
     data object HiddenApps : Screen

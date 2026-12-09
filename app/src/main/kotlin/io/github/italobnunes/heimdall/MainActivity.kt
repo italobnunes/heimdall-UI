@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity(), HomeActions {
     private val backStack = mutableStateListOf<Screen>(Screen.Home)
     private var homeTick by mutableIntStateOf(0)
     private var serviceEnabled by mutableStateOf(false)
+    private var nextPhotoTick by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,7 +87,7 @@ class MainActivity : ComponentActivity(), HomeActions {
         Box(Modifier.fillMaxSize().background(Color(0xFF0B1020))) {
             val cfg = config ?: return@Box
             val appList = apps.orEmpty()
-            WallpaperLayer(cfg.wallpaper)
+            WallpaperLayer(cfg.wallpaper, container.media, nextPhotoTick)
 
             // Na tela inicial, Voltar não faz nada; nas demais, volta uma tela.
             BackHandler { back() }
@@ -105,12 +106,19 @@ class MainActivity : ComponentActivity(), HomeActions {
                 )
                 Screen.Categories -> CategoriesScreen(cfg, container, ::navigate)
                 is Screen.CategoryApps -> CategoryAppsScreen(screen.categoryId, cfg, appList, container)
-                Screen.Wallpaper -> WallpaperSettingsScreen(cfg, container, ::navigate)
+                Screen.Wallpaper -> WallpaperSettingsScreen(cfg, container, ::navigate, ::nextWallpaperPhoto)
                 Screen.WallpaperImagePicker -> FilePickerScreen(
-                    title = "Escolher imagem",
+                    title = "Escolher foto",
                     media = container.media,
                     extensions = MediaStorage.IMAGE_EXTENSIONS,
                     onPicked = ::useWallpaperImage,
+                )
+                Screen.WallpaperFolderPicker -> FilePickerScreen(
+                    title = "Pasta do slideshow",
+                    media = container.media,
+                    extensions = MediaStorage.IMAGE_EXTENSIONS,
+                    onPicked = ::useWallpaperFolder,
+                    pickFolder = true,
                 )
                 Screen.Cards -> CardSettingsScreen(cfg, container)
                 Screen.Clock -> ClockSettingsScreen(cfg, container)
@@ -148,7 +156,19 @@ class MainActivity : ComponentActivity(), HomeActions {
         }
     }
 
+    /** A pasta é lida no lugar (sem copiar), para não ocupar espaço na TV. */
+    private fun useWallpaperFolder(folder: File) {
+        container.edit {
+            update { it.copy(wallpaper = it.wallpaper.copy(type = WallpaperType.SLIDESHOW, folderPath = folder.absolutePath)) }
+        }
+        back()
+    }
+
     // ---- HomeActions -------------------------------------------------------
+
+    override fun nextWallpaperPhoto() {
+        nextPhotoTick++
+    }
 
     override fun launch(app: AppEntry) {
         val opened = startSafely(

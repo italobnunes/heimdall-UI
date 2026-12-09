@@ -62,12 +62,35 @@ data class WallpaperConfig(
     val gradientIndex: Int = 0,
     /** Caminho da cópia local da imagem (dentro do armazenamento do app). */
     val imagePath: String? = null,
+    /** Pasta lida no lugar para o slideshow (interno ou pendrive). */
+    val folderPath: String? = null,
+    val slideshowIntervalSec: Int = 300,
+    val slideshowOrder: SlideshowOrder = SlideshowOrder.SHUFFLE,
+    val transition: WallpaperTransition = WallpaperTransition.FADE,
+    val scaleMode: WallpaperScale = WallpaperScale.CROP,
     /** Escurecimento sobre o wallpaper, 0.0 a 0.9. */
     val dim: Float = 0.35f,
+    /** 0.0 = preto e branco, 1.0 = cores originais. */
+    val saturation: Float = 1f,
+    val blur: Boolean = false,
 )
 
 @Serializable
-enum class WallpaperType(val label: String) { COLOR("Cor sólida"), GRADIENT("Degradê"), IMAGE("Imagem") }
+enum class WallpaperType(val label: String) {
+    COLOR("Cor sólida"),
+    GRADIENT("Degradê"),
+    IMAGE("Foto fixa"),
+    SLIDESHOW("Slideshow de fotos"),
+}
+
+@Serializable
+enum class SlideshowOrder(val label: String) { SHUFFLE("Aleatória"), NAME("Por nome") }
+
+@Serializable
+enum class WallpaperTransition(val label: String) { FADE("Suave"), NONE("Nenhuma") }
+
+@Serializable
+enum class WallpaperScale(val label: String) { CROP("Preencher"), FIT("Ajustar"), STRETCH("Esticar") }
 
 @Serializable
 data class CardStyle(

@@ -54,65 +54,6 @@ fun SettingsMainScreen(
 }
 
 @Composable
-fun WallpaperSettingsScreen(config: LauncherConfig, container: AppContainer, navigate: (Screen) -> Unit) {
-    val wp = config.wallpaper
-    var dialog by remember { mutableStateOf<String?>(null) }
-
-    SettingsPage("Wallpaper", "Atual: ${wp.type.label}") {
-        item {
-            SettingItem(
-                "Escolher imagem…",
-                value = if (wp.type == WallpaperType.IMAGE) wp.imagePath?.let { File(it).name } else null,
-                description = "Do armazenamento interno ou de um pendrive (JPG, PNG, WebP)",
-                selected = wp.type == WallpaperType.IMAGE,
-            ) { navigate(Screen.WallpaperImagePicker) }
-        }
-        item {
-            SettingItem(
-                "Degradê",
-                value = WallpaperPresets.gradients.getOrNull(wp.gradientIndex)?.first,
-                selected = wp.type == WallpaperType.GRADIENT,
-            ) { dialog = "gradient" }
-        }
-        item {
-            SettingItem(
-                "Cor sólida",
-                value = WallpaperPresets.colors.firstOrNull { it.second == wp.color }?.first,
-                selected = wp.type == WallpaperType.COLOR,
-            ) { dialog = "color" }
-        }
-        item {
-            val steps = listOf(0f, 0.2f, 0.35f, 0.5f, 0.7f)
-            val current = steps.minBy { kotlin.math.abs(it - wp.dim) }
-            SettingItem("Escurecimento", "${(current * 100).toInt()}%", "Deixa os cards mais legíveis sobre o fundo") {
-                container.edit { update { it.copy(wallpaper = it.wallpaper.copy(dim = steps.next(current))) } }
-            }
-        }
-    }
-
-    when (dialog) {
-        "gradient" -> OptionsDialog(
-            "Escolha um degradê",
-            WallpaperPresets.gradients.mapIndexed { i, (name, _) ->
-                MenuOption(name) {
-                    container.edit { update { it.copy(wallpaper = it.wallpaper.copy(type = WallpaperType.GRADIENT, gradientIndex = i)) } }
-                }
-            },
-            onDismiss = { dialog = null },
-        )
-        "color" -> OptionsDialog(
-            "Escolha uma cor",
-            WallpaperPresets.colors.map { (name, color) ->
-                MenuOption(name) {
-                    container.edit { update { it.copy(wallpaper = it.wallpaper.copy(type = WallpaperType.COLOR, color = color)) } }
-                }
-            },
-            onDismiss = { dialog = null },
-        )
-    }
-}
-
-@Composable
 fun CardSettingsScreen(config: LauncherConfig, container: AppContainer) {
     val cards = config.cards
     fun edit(transform: (io.github.italobnunes.heimdall.core.model.CardStyle) -> io.github.italobnunes.heimdall.core.model.CardStyle) =
