@@ -26,7 +26,8 @@ Criar um launcher **próprio e gratuito** para Android TV e Google TV. Ele deve 
 | Xiaomi Mi TV Stick | Android TV 9 (API 28), 1 GB de RAM, SoC Amlogic fraco | Desempenho: vídeo de fundo limitado a 1080p H.264, cache de imagens pequeno, poucas animações simultâneas |
 | TV TCL | Google TV (Android 11 a 14) | A troca do botão Home é restrita; atualizações recentes de firmware já quebraram esse recurso em outros launchers |
 
-- **minSdk 26** (Android 8) e **targetSdk 35**.
+- **minSdk 26** (Android 8), **targetSdk 36** e **compileSdk 37.2** (exigido pelas bibliotecas AndroidX atuais).
+- Ferramentas de build: AGP 9.5.3 (com Kotlin embutido), Gradle 9.9.3, Kotlin 2.5.0 e JDK 17.
 - O app é **só para TV**: categoria `LEANBACK_LAUNCHER`, toque desativado e navegação 100% por D-pad.
 
 ---

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banner 16:9 exibido na lista de apps da TV -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#0B1020" android:pathData="M0,0h320v180h-320z" />
+    <!-- Ponte em arco estilizada (Bifröst) -->
+    <path
+        android:strokeColor="#FFB74D"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M60,130 Q160,20 260,130" />
+    <path
+        android:strokeColor="#80CBC4"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M85,135 Q160,55 235,135" />
+    <!-- Olho do guardião -->
+    <path android:fillColor="#E6E9F2" android:pathData="M160,98m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0" />
+</vector>
