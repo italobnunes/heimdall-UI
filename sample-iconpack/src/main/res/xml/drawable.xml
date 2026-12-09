@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <category title="Apps" />
+    <item drawable="videos" />
+    <item drawable="traceur" />
+    <item drawable="settings" />
+    <category title="Extras" />
+    <item drawable="star" />
+    <item drawable="moon" />
+    <item drawable="wide_banner" />
+</resources>

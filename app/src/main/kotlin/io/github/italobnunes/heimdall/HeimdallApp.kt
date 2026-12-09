@@ -10,6 +10,7 @@ import coil3.memory.MemoryCache
 import io.github.italobnunes.heimdall.core.data.AppRepository
 import io.github.italobnunes.heimdall.core.data.AppVisuals
 import io.github.italobnunes.heimdall.core.data.ConfigRepository
+import io.github.italobnunes.heimdall.core.data.IconPacks
 import io.github.italobnunes.heimdall.core.data.MediaStorage
 import io.github.italobnunes.heimdall.core.model.AppEntry
 import io.github.italobnunes.heimdall.core.model.LauncherConfig
@@ -47,7 +48,7 @@ class AppContainer(context: Context) {
 
     val configRepository = ConfigRepository(context, CoroutineScope(SupervisorJob() + Dispatchers.IO))
     val appRepository = AppRepository(context)
-    val visuals = AppVisuals(context)
+    val visuals = AppVisuals(context, IconPacks(context))
     val media = MediaStorage(context)
 
     val config: StateFlow<LauncherConfig?> =

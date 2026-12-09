@@ -13,6 +13,9 @@ sealed interface Screen {
     data object WallpaperImagePicker : Screen
     data object WallpaperFolderPicker : Screen
     data object Cards : Screen
+    data class CardEditor(val appKey: String) : Screen
+    data class CardImagePicker(val appKey: String) : Screen
+    data class IconPicker(val appKey: String, val pack: String) : Screen
     data object Clock : Screen
     data object HiddenApps : Screen
     data object HomeButton : Screen

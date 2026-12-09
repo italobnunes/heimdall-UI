@@ -117,7 +117,7 @@ Prioridades: **P1** = MVP, **P2** = paridade com a referência, **P3** = extras.
 | ID | Requisito | Prior. |
 |---|---|---|
 | RF-50 | Formato global do card: banner 16:9 ou ícone 1:1; também é possível misturar formatos na mesma categoria | P1 (global) / P2 (misto) |
-| RF-51 | **Imagem própria por card**, a partir de arquivo local: PNG, JPG, GIF, WebP ou APNG animado, com limite de loops opcional | P2 |
+| RF-51 | **Imagem própria por card**, a partir de arquivo local: PNG, JPG, WebP ou BMP estáticos (sem animações, para manter o launcher leve) | P2 |
 | RF-52 | **Pacotes de ícones**: ler pacotes instalados no formato padrão de launcher de celular (`appfilter.xml`, `drawable.xml`; Candybar e Blueprint) | P2 |
 | RF-53 | Aplicar um pacote de ícones ao launcher inteiro, ou usá-lo como biblioteca para escolher ícones um a um | P2 |
 | RF-54 | Ícone 1:1 dentro de banner 16:9: "cortar para preencher" ou "centralizar com fundo de cor sólida ou dinâmica" | P2 |
@@ -196,7 +196,8 @@ Requisitos: RF-33 a RF-36 e RF-38. GIF, vídeo e streams ficaram fora (decisão 
 - Testes no emulador Android TV 9 e no build release.
 
 ### Fase 3: Cards e pacotes de ícones
-Requisitos: RF-50 (misto), RF-51 a RF-56 e RF-58.
+Requisitos: RF-50 (misto), RF-51 a RF-56 e RF-58 (cor de fundo dinâmica; tingir o ícone fica para depois).
+**Status: concluída** (v0.3.0). Testada no emulador Android TV 9 com um pacote de ícones de exemplo próprio (`sample-iconpack`).
 - Leitor de pacotes de ícones (`appfilter.xml` → mapa de componente para drawable).
 - Navegador de ícones, editor de card com pré-visualização e efeitos de foco.
 

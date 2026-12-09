@@ -47,10 +47,18 @@ fun SettingsPage(
     subtitle: String? = null,
     /** Quando muda (ex.: nova pasta aberta), o foco volta ao primeiro item da lista. */
     focusKey: Any? = Unit,
+    /** Pré-visualização opcional, desenhada à direita do painel, sobre o wallpaper. */
+    preview: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val list = remember { FocusRequester() }
     Box(Modifier.fillMaxSize()) {
+        if (preview != null) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(start = 620.dp),
+                contentAlignment = Alignment.Center,
+            ) { preview() }
+        }
         Column(
             modifier = Modifier
                 .fillMaxHeight()

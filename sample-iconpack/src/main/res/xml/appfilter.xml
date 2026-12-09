@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Atividade exata -->
+    <item component="ComponentInfo{com.lego.android.tvleanback/com.example.android.tvleanback.ui.MainActivity}" drawable="videos" />
+    <!-- Atividade diferente da instalada: testa o casamento só pelo pacote -->
+    <item component="ComponentInfo{com.android.traceur/.PhoneActivity}" drawable="traceur" />
+    <!-- Forma abreviada da atividade -->
+    <item component="ComponentInfo{com.android.tv.settings/.MainSettings}" drawable="settings" />
+</resources>

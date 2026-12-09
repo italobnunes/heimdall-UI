@@ -33,7 +33,11 @@ import io.github.italobnunes.heimdall.home.WallpaperLayer
 import io.github.italobnunes.heimdall.home.buildRows
 import io.github.italobnunes.heimdall.homekey.HomeButtonScreen
 import io.github.italobnunes.heimdall.homekey.HomeLaunchers
+import io.github.italobnunes.heimdall.settings.CardEditorScreen
 import io.github.italobnunes.heimdall.settings.CardSettingsScreen
+import io.github.italobnunes.heimdall.settings.IconPickerScreen
+import io.github.italobnunes.heimdall.settings.setCardImage
+import io.github.italobnunes.heimdall.settings.setCardPackIcon
 import io.github.italobnunes.heimdall.settings.CategoriesScreen
 import io.github.italobnunes.heimdall.settings.CategoryAppsScreen
 import io.github.italobnunes.heimdall.settings.ClockSettingsScreen
@@ -120,7 +124,19 @@ class MainActivity : ComponentActivity(), HomeActions {
                     onPicked = ::useWallpaperFolder,
                     pickFolder = true,
                 )
-                Screen.Cards -> CardSettingsScreen(cfg, container)
+                Screen.Cards -> CardSettingsScreen(cfg, appList, container)
+                is Screen.CardEditor -> CardEditorScreen(screen.appKey, cfg, appList, container, ::navigate)
+                is Screen.CardImagePicker -> FilePickerScreen(
+                    title = "Imagem do card",
+                    media = container.media,
+                    extensions = MediaStorage.IMAGE_EXTENSIONS,
+                    onPicked = { file -> useCardImage(screen.appKey, file) },
+                )
+                is Screen.IconPicker -> IconPickerScreen(screen.appKey, screen.pack, cfg, appList, container) { drawable ->
+                    container.setCardPackIcon(screen.appKey, screen.pack, drawable)
+                    // Volta ao editor do card (pula a escolha do pacote, que é um diálogo).
+                    back()
+                }
                 Screen.Clock -> ClockSettingsScreen(cfg, container)
                 Screen.HiddenApps -> HiddenAppsScreen(cfg, appList, container)
                 Screen.HomeButton -> HomeButtonScreen(
@@ -156,6 +172,19 @@ class MainActivity : ComponentActivity(), HomeActions {
         }
     }
 
+    private fun useCardImage(appKey: String, file: File) {
+        container.scope.launch {
+            try {
+                val previous = container.config.value?.cardOverrides?.get(appKey)?.imagePath
+                val copy = withContext(Dispatchers.IO) { container.media.importCardImage(file, appKey, previous) }
+                container.setCardImage(appKey, copy.absolutePath)
+                withContext(Dispatchers.Main) { back() }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { toast("Não foi possível usar a imagem: ${e.message}") }
+            }
+        }
+    }
+
     /** A pasta é lida no lugar (sem copiar), para não ocupar espaço na TV. */
     private fun useWallpaperFolder(folder: File) {
         container.edit {
@@ -169,6 +198,8 @@ class MainActivity : ComponentActivity(), HomeActions {
     override fun nextWallpaperPhoto() {
         nextPhotoTick++
     }
+
+    override fun customizeCard(app: AppEntry) = navigate(Screen.CardEditor(app.key))
 
     override fun launch(app: AppEntry) {
         val opened = startSafely(

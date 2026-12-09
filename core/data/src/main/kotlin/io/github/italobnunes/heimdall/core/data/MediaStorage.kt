@@ -33,6 +33,25 @@ class MediaStorage(private val context: Context) {
         return target
     }
 
+    /**
+     * Copia a imagem de um card para a pasta privada (assim ela continua valendo sem o pendrive).
+     * A cópia anterior do mesmo app, se houver, é apagada.
+     */
+    fun importCardImage(source: File, appKey: String, previous: String?): File {
+        val dir = File(context.filesDir, "cards").apply { mkdirs() }
+        val safeKey = appKey.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80)
+        val target = File(dir, "${safeKey}_${System.currentTimeMillis()}.${source.extension.lowercase()}")
+        source.copyTo(target, overwrite = true)
+        previous?.let { deleteOwnFile(it) }
+        return target
+    }
+
+    /** Apaga um arquivo, desde que esteja dentro da pasta privada do app. */
+    fun deleteOwnFile(path: String) {
+        val file = File(path)
+        if (file.canonicalPath.startsWith(context.filesDir.canonicalPath)) file.delete()
+    }
+
     /** Fotos de uma pasta e subpastas (até 3 níveis, no máximo [MAX_PHOTOS]), em ordem de nome. */
     fun listPhotos(dir: File): List<File> {
         if (!dir.isDirectory) return emptyList()

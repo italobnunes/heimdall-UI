@@ -20,3 +20,6 @@ include(":app")
 include(":core:model")
 include(":core:data")
 include(":core:ui")
+
+// Pacote de ícones de exemplo, só para testes (não faz parte do launcher)
+include(":sample-iconpack")

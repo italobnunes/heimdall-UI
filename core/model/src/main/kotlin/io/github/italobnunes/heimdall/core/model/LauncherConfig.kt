@@ -18,6 +18,8 @@ data class LauncherConfig(
     val usage: Map<String, AppUsage> = emptyMap(),
     val wallpaper: WallpaperConfig = WallpaperConfig(),
     val cards: CardStyle = CardStyle(),
+    /** Personalização de cada card (chave = AppEntry.key). */
+    val cardOverrides: Map<String, CardOverride> = emptyMap(),
     val clock: ClockConfig = ClockConfig(),
     val homeKey: HomeKeyConfig = HomeKeyConfig(),
 )
@@ -98,10 +100,49 @@ data class CardStyle(
     val size: CardSize = CardSize.MEDIUM,
     val cornerRadius: Int = 12,
     val labelMode: LabelMode = LabelMode.FOCUSED,
+    /** Pacote de ícones aplicado a todos os apps (nome do pacote), ou null. */
+    val iconPack: String? = null,
+    /** Como um ícone quadrado aparece num card 16:9. */
+    val iconInBanner: IconInBanner = IconInBanner.ICON_AND_NAME,
+    val background: CardBackground = CardBackground.DEFAULT,
+    /** Espaço entre os cards, em dp. */
+    val spacing: Int = 22,
+    /** Opacidade do fundo do card, 0.0 a 1.0. */
+    val opacity: Float = 1f,
+    /** Zoom do card focado (1.0 = sem zoom). */
+    val focusScale: Float = 1.1f,
+    val focusBorder: Boolean = true,
+    val focusGlow: Boolean = false,
 )
 
 @Serializable
 enum class CardShape(val label: String) { BANNER("Banner 16:9"), ICON("Ícone quadrado") }
+
+@Serializable
+enum class IconInBanner(val label: String) {
+    ICON_AND_NAME("Ícone e nome"),
+    CENTER("Ícone centralizado"),
+    FILL("Cortar para preencher"),
+}
+
+@Serializable
+enum class CardBackground(val label: String) { DEFAULT("Padrão"), DYNAMIC("Cor do ícone") }
+
+/** Personalização de um card. Campos nulos usam o estilo global. */
+@Serializable
+data class CardOverride(
+    /** Cópia local da imagem escolhida (PNG, JPG, WebP). */
+    val imagePath: String? = null,
+    /** Ícone escolhido num pacote de ícones. */
+    val packIcon: PackIcon? = null,
+    /** Formato só deste card (mistura banners e ícones na mesma fileira). */
+    val shape: CardShape? = null,
+) {
+    val isEmpty: Boolean get() = imagePath == null && packIcon == null && shape == null
+}
+
+@Serializable
+data class PackIcon(val pack: String, val drawable: String)
 
 @Serializable
 enum class CardSize(val label: String) { SMALL("Pequeno"), MEDIUM("Médio"), LARGE("Grande") }

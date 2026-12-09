@@ -66,6 +66,7 @@ interface HomeActions {
     fun removeFromCategory(categoryId: String, app: AppEntry)
     fun moveInCategory(categoryId: String, app: AppEntry, delta: Int)
     fun nextWallpaperPhoto()
+    fun customizeCard(app: AppEntry)
 }
 
 /** Teclas do controle que passam para a próxima foto do slideshow. */
@@ -126,14 +127,16 @@ fun HomeScreen(
                     )
                     LazyRow(
                         modifier = Modifier.focusRestorer(),
-                        contentPadding = PaddingValues(horizontal = 48.dp, vertical = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(22.dp),
+                        // Respiro vertical para o zoom e o brilho do card focado não serem cortados.
+                        contentPadding = PaddingValues(horizontal = 48.dp, vertical = 18.dp),
+                        horizontalArrangement = Arrangement.spacedBy(config.cards.spacing.dp),
                     ) {
                         items(row.apps, key = { it.key }) { app ->
                             val isFirst = rowIndex == 0 && app == row.apps.first()
                             AppCard(
                                 app = app,
                                 style = config.cards,
+                                override = config.cardOverrides[app.key],
                                 visuals = visuals,
                                 onClick = { actions.launch(app) },
                                 onLongClick = { menu = MenuState.Main(app, row.category) },
@@ -167,6 +170,7 @@ fun HomeScreen(
                 }
                 add(MenuOption("Adicionar a uma categoria…") { menu = MenuState.AddTo(m.app) })
                 if (custom) add(MenuOption("Remover de \"${m.category.name}\"") { actions.removeFromCategory(m.category.id, m.app) })
+                add(MenuOption("Personalizar card…") { actions.customizeCard(m.app) })
                 add(MenuOption("Renomear…") { menu = MenuState.Rename(m.app) })
                 add(MenuOption("Ocultar app") { actions.hide(m.app) })
                 add(MenuOption("Informações do app") { actions.openAppInfo(m.app) })

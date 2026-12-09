@@ -9,6 +9,7 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStoreFile
 import io.github.italobnunes.heimdall.core.model.AppEntry
 import io.github.italobnunes.heimdall.core.model.AppUsage
+import io.github.italobnunes.heimdall.core.model.CardOverride
 import io.github.italobnunes.heimdall.core.model.Category
 import io.github.italobnunes.heimdall.core.model.CategoryType
 import io.github.italobnunes.heimdall.core.model.LauncherConfig
@@ -80,6 +81,12 @@ class ConfigRepository(context: Context, scope: CoroutineScope) {
 
     suspend fun setCustomLabel(appKey: String, label: String?) = update { c ->
         c.copy(customLabels = if (label.isNullOrBlank()) c.customLabels - appKey else c.customLabels + (appKey to label.trim()))
+    }
+
+    /** Altera a personalização de um card; personalizações vazias são removidas. */
+    suspend fun editCardOverride(appKey: String, transform: (CardOverride) -> CardOverride) = update { c ->
+        val updated = transform(c.cardOverrides[appKey] ?: CardOverride())
+        c.copy(cardOverrides = if (updated.isEmpty) c.cardOverrides - appKey else c.cardOverrides + (appKey to updated))
     }
 
     suspend fun addCategory(name: String, type: CategoryType = CategoryType.CUSTOM) = update { c ->
