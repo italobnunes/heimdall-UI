@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cards, wallpaper and file picker screens. -->
+<resources>
+    <!-- Card settings -->
+    <string name="visual_cards_title">Cards</string>
+    <string name="visual_cards_subtitle">Press OK to cycle through the options</string>
+    <string name="visual_cards_header_shape">Shape</string>
+    <string name="visual_cards_shape">Shape</string>
+    <string name="visual_cards_size">Size</string>
+    <string name="visual_cards_corner_radius">Rounded corners</string>
+    <string name="visual_cards_app_name">App name</string>
+    <string name="visual_cards_header_icons">Icons</string>
+    <string name="visual_cards_icon_pack">Icon pack</string>
+    <string name="visual_cards_pack_not_installed">Not installed</string>
+    <string name="visual_cards_icon_pack_none_installed">None installed. Install a phone icon pack (APK) on the TV.</string>
+    <string name="visual_cards_icon_pack_desc">Replaces the icons of every app the pack covers</string>
+    <string name="visual_cards_icon_pack_original">None (original icons)</string>
+    <string name="visual_cards_icon_in_banner">Icon on 16:9 card</string>
+    <string name="visual_cards_icon_in_banner_desc">For apps without their own banner</string>
+    <string name="visual_cards_background">Card background</string>
+    <string name="visual_cards_background_desc">\"Icon color\" uses each app\'s main color</string>
+    <string name="visual_cards_header_spacing">Spacing and transparency</string>
+    <string name="visual_cards_spacing">Space between cards</string>
+    <string name="visual_cards_opacity">Background opacity</string>
+    <string name="visual_cards_header_focus">Focus effect</string>
+    <string name="visual_cards_zoom">Zoom</string>
+    <string name="visual_cards_no_zoom">No zoom</string>
+    <string name="visual_cards_border">Border</string>
+    <string name="visual_cards_glow">Glow</string>
+    <string name="visual_cards_customize_note">To customize an app: on the home screen, hold OK on it and choose \"Customize card\".</string>
+
+    <!-- Card editor -->
+    <string name="visual_card_editor_title">Customize card</string>
+    <string name="visual_card_editor_not_installed">This app is no longer installed.</string>
+    <string name="visual_card_editor_header_image">Image</string>
+    <string name="visual_card_editor_own_image">Custom image…</string>
+    <string name="visual_card_editor_in_use">In use</string>
+    <string name="visual_card_editor_own_image_desc">PNG, JPG or WebP from internal storage or a USB drive</string>
+    <string name="visual_card_editor_pack_icon">Icon from a pack…</string>
+    <string name="visual_card_editor_pack_icon_none">No icon packs installed</string>
+    <string name="visual_card_editor_pack_icon_desc">Choose from the icons of installed packs</string>
+    <string name="visual_card_editor_shape">Shape of this card</string>
+    <string name="visual_card_editor_shape_same">Same as the others</string>
+    <string name="visual_card_editor_shape_desc">Lets you mix banners and icons in the same row</string>
+    <string name="visual_card_editor_header_original">Original</string>
+    <string name="visual_card_editor_restore">Restore original card</string>
+    <string name="visual_card_editor_restore_desc">Removes this card\'s image, icon and shape</string>
+    <string name="visual_card_editor_choose_pack">Choose a pack</string>
+
+    <!-- Icon picker -->
+    <string name="visual_icon_picker_title">Choose icon</string>
+    <string name="visual_icon_picker_loading">Reading the pack…</string>
+    <string name="visual_icon_picker_no_match">No icons matching \"%1$s\"</string>
+    <string name="visual_icon_picker_unreadable">This pack has no readable icon list</string>
+    <plurals name="visual_icon_picker_count">
+        <item quantity="one">%1$s · %2$d icon</item>
+        <item quantity="other">%1$s · %2$d icons</item>
+    </plurals>
+    <plurals name="visual_icon_picker_count_query">
+        <item quantity="one">%1$s · %2$d icon matching \"%3$s\"</item>
+        <item quantity="other">%1$s · %2$d icons matching \"%3$s\"</item>
+    </plurals>
+    <string name="visual_icon_picker_search">Search…</string>
+    <string name="visual_icon_picker_search_query">Search: %1$s</string>
+    <string name="visual_icon_picker_search_dialog">Search icons (leave blank to show all)</string>
+
+    <!-- Wallpaper presets -->
+    <string name="visual_color_night_blue">Midnight blue</string>
+    <string name="visual_color_black">Black</string>
+    <string name="visual_color_graphite">Graphite</string>
+    <string name="visual_color_forest_green">Forest green</string>
+    <string name="visual_color_wine">Wine</string>
+    <string name="visual_color_purple">Purple</string>
+    <string name="visual_gradient_aurora">Aurora</string>
+    <string name="visual_gradient_twilight">Twilight</string>
+    <string name="visual_gradient_ocean">Ocean</string>
+    <string name="visual_gradient_forest">Forest</string>
+    <string name="visual_gradient_graphite">Graphite</string>
+
+    <!-- Wallpaper settings -->
+    <string name="visual_interval_seconds">%1$d s</string>
+    <string name="visual_interval_minutes">%1$d min</string>
+    <string name="visual_interval_hours">%1$d h</string>
+    <string name="visual_wallpaper_title">Wallpaper</string>
+    <string name="visual_wallpaper_current">Current: %1$s</string>
+    <string name="visual_wallpaper_header_type">Background type</string>
+    <string name="visual_wallpaper_image">Single photo…</string>
+    <string name="visual_wallpaper_image_desc">A photo from internal storage or a USB drive</string>
+    <string name="visual_wallpaper_slideshow">Slideshow from a folder…</string>
+    <string name="visual_wallpaper_slideshow_desc">The folder\'s photos take turns in the background</string>
+    <string name="visual_wallpaper_gradient">Gradient</string>
+    <string name="visual_wallpaper_color">Solid color</string>
+    <string name="visual_wallpaper_header_slideshow">Slideshow</string>
+    <string name="visual_wallpaper_interval">Change every</string>
+    <string name="visual_wallpaper_order">Order</string>
+    <string name="visual_wallpaper_transition">Transition</string>
+    <string name="visual_wallpaper_next_photo">Next photo now</string>
+    <string name="visual_wallpaper_next_photo_desc">On the home screen: Play/Pause or Fast-forward on the remote</string>
+    <string name="visual_wallpaper_header_appearance">Appearance</string>
+    <string name="visual_wallpaper_scale">Photo fit</string>
+    <string name="visual_wallpaper_scale_desc">Fit shows the whole photo over a blurred background</string>
+    <string name="visual_wallpaper_saturation">Colors</string>
+    <string name="visual_wallpaper_saturation_desc">0% makes the photo black and white</string>
+    <string name="visual_wallpaper_blur">Blur</string>
+    <string name="visual_wallpaper_blur_desc">A soft background that makes the cards stand out</string>
+    <string name="visual_wallpaper_dim">Dimming</string>
+    <string name="visual_wallpaper_dim_desc">Makes the cards easier to read over the background</string>
+    <string name="visual_wallpaper_formats_note">Supported formats: JPG, PNG, WebP and BMP.</string>
+    <string name="visual_wallpaper_choose_gradient">Choose a gradient</string>
+    <string name="visual_wallpaper_choose_color">Choose a color</string>
+
+    <!-- File picker -->
+    <string name="visual_files_choose_drive">Choose a drive</string>
+    <string name="visual_files_permission_note">Heimdall needs permission to read your files.</string>
+    <string name="visual_files_grant_permission">Grant permission</string>
+    <string name="visual_files_no_drives">No drives found.</string>
+    <string name="visual_files_back">⬅\u0020\u0020Back</string>
+    <string name="visual_files_use_folder">✔\u0020\u0020Use this folder</string>
+    <string name="visual_files_one_photo">1 photo</string>
+    <string name="visual_files_photos">%1$d photos</string>
+    <string name="visual_files_use_folder_desc">Photos in subfolders are included in the slideshow too</string>
+    <string name="visual_files_loading">Loading…</string>
+    <string name="visual_files_no_subfolders">No subfolders here.</string>
+    <string name="visual_files_nothing_compatible">No folders or compatible files here.</string>
+</resources>

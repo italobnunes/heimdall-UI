@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tela inicial -->
+    <string name="home_settings_button">Ajustes</string>
+    <string name="home_searching_apps">Procurando apps…</string>
+    <string name="home_move_left">Mover para a esquerda</string>
+    <string name="home_move_right">Mover para a direita</string>
+    <string name="home_add_to_category">Adicionar a uma categoria…</string>
+    <string name="home_remove_from_category">Remover de \"%1$s\"</string>
+    <string name="home_customize_card">Personalizar card…</string>
+    <string name="home_rename">Renomear…</string>
+    <string name="home_hide_input">Ocultar entrada</string>
+    <string name="home_hide_app">Ocultar app</string>
+    <string name="home_app_info">Informações do app</string>
+    <string name="home_uninstall">Desinstalar</string>
+    <string name="home_add_to_title">Adicionar \"%1$s\" a…</string>
+    <string name="home_no_categories">Nenhuma categoria disponível (crie uma em Ajustes › Categorias)</string>
+    <string name="home_rename_title">Novo nome para o app</string>
+
+    <!-- PIN -->
+    <string name="home_pin_parental">Controle parental</string>
+    <string name="home_pin_settings">Ajustes protegidos</string>
+    <string name="home_pin_enter">Digite o PIN</string>
+    <string name="home_pin_wrong">PIN incorreto</string>
+
+    <!-- Seletores de arquivo -->
+    <string name="home_picker_restore">Restaurar backup ou tema</string>
+    <string name="home_picker_photo">Escolher foto</string>
+    <string name="home_picker_slideshow_folder">Pasta do slideshow</string>
+    <string name="home_picker_card_image">Imagem do card</string>
+    <string name="home_picker_font">Importar fonte</string>
+
+    <!-- Avisos -->
+    <string name="home_toast_home_settings_unsupported">Esta TV não permite trocar a tela inicial pelo menu. Use o serviço de acessibilidade.</string>
+    <string name="home_toast_image_failed">Não foi possível usar a imagem: %1$s</string>
+    <string name="home_toast_theme_applied">Tema aplicado</string>
+    <string name="home_toast_backup_restored">Backup restaurado</string>
+    <string name="home_toast_restore_failed">Não foi possível restaurar: %1$s</string>
+    <string name="home_toast_font_imported">Fonte \"%1$s\" importada</string>
+    <string name="home_toast_font_import_failed">Não foi possível importar a fonte: %1$s</string>
+    <string name="home_toast_open_failed">Não foi possível abrir</string>
+    <string name="home_toast_no_permission">Sem permissão para abrir</string>
+</resources>

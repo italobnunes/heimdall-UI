@@ -58,11 +58,11 @@ data class FontConfig(
 
 /** Textos da tela inicial que têm estilo próprio. */
 @Serializable
-enum class TextElement(val label: String) {
-    CLOCK("Relógio"),
-    DATE("Data"),
-    CATEGORY_TITLE("Títulos das categorias"),
-    CARD_LABEL("Nomes dos apps"),
+enum class TextElement {
+    CLOCK,
+    DATE,
+    CATEGORY_TITLE,
+    CARD_LABEL,
 }
 
 /** Estilo de um texto. Os valores padrão reproduzem a aparência original. */
@@ -85,14 +85,14 @@ data class TextStyleSpec(
 }
 
 @Serializable
-enum class FontWeightChoice(val label: String, val value: Int?) {
-    DEFAULT("Padrão", null),
-    LIGHT("Fino", 300),
-    NORMAL("Normal", 400),
-    MEDIUM("Médio", 500),
-    BOLD("Negrito", 700),
-    BLACK("Extra-negrito", 900),
+enum class FontWeightChoice(val value: Int?) {
+    DEFAULT(null),
+    LIGHT(300),
+    NORMAL(400),
+    MEDIUM(500),
+    BOLD(700),
+    BLACK(900),
 }
 
 @Serializable
-enum class TextShadow(val label: String) { NONE("Nenhuma"), SOFT("Suave"), STRONG("Forte") }
+enum class TextShadow { NONE, SOFT, STRONG }

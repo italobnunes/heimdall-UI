@@ -3,6 +3,7 @@ package io.github.italobnunes.heimdall.fonts
 import android.content.Context
 import android.graphics.Typeface
 import androidx.compose.ui.text.font.FontFamily
+import io.github.italobnunes.heimdall.R
 import io.github.italobnunes.heimdall.core.model.FontConfig
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -20,15 +21,17 @@ class FontLibrary(private val context: Context) {
     private val dir get() = File(context.filesDir, "fonts")
     private val cache = ConcurrentHashMap<String, FontFamily>()
 
-    val systemFonts = listOf(
-        FontOption(FontConfig.SYSTEM_DEFAULT, "Padrão (Roboto)"),
-        FontOption("system:condensed", "Condensada"),
-        FontOption("system:serif", "Serifada"),
-        FontOption("system:mono", "Monoespaçada"),
-        FontOption("system:casual", "Casual"),
-        FontOption("system:cursive", "Cursiva"),
-        FontOption("system:smallcaps", "Versalete"),
-    )
+    /** Lido a cada acesso, para os nomes seguirem o idioma atual. */
+    val systemFonts: List<FontOption>
+        get() = listOf(
+            FontOption(FontConfig.SYSTEM_DEFAULT, context.getString(R.string.fonts_system_default)),
+            FontOption("system:condensed", context.getString(R.string.fonts_system_condensed)),
+            FontOption("system:serif", context.getString(R.string.fonts_system_serif)),
+            FontOption("system:mono", context.getString(R.string.fonts_system_mono)),
+            FontOption("system:casual", context.getString(R.string.fonts_system_casual)),
+            FontOption("system:cursive", context.getString(R.string.fonts_system_cursive)),
+            FontOption("system:smallcaps", context.getString(R.string.fonts_system_smallcaps)),
+        )
 
     /** Fontes importadas, em ordem de nome. Lê o disco: chamar fora da main thread. */
     fun imported(): List<FontOption> =
@@ -40,7 +43,7 @@ class FontLibrary(private val context: Context) {
 
     fun displayName(id: String): String = when {
         id.startsWith(FontConfig.FILE_PREFIX) -> displayName(File(id.removePrefix(FontConfig.FILE_PREFIX)))
-        else -> systemFonts.find { it.id == id }?.name ?: systemFonts.first().name
+        else -> systemFonts.let { fonts -> fonts.find { it.id == id }?.name ?: fonts.first().name }
     }
 
     private fun displayName(file: File) = file.nameWithoutExtension.replace('_', ' ').trim()
@@ -85,8 +88,8 @@ class FontLibrary(private val context: Context) {
      * @throws IllegalArgumentException se o arquivo não for uma fonte que o Android consiga usar.
      */
     fun import(source: File): FontOption {
-        require(source.length() in 1..MAX_BYTES) { "o arquivo está vazio ou passa de 30 MB" }
-        require(hasFontSignature(source)) { "o arquivo não é uma fonte TTF ou OTF" }
+        require(source.length() in 1..MAX_BYTES) { context.getString(R.string.fonts_error_size) }
+        require(hasFontSignature(source)) { context.getString(R.string.fonts_error_not_font) }
         dir.mkdirs()
         val base = source.nameWithoutExtension.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").take(60).ifBlank { "fonte" }
         val ext = source.extension.lowercase()
@@ -96,7 +99,7 @@ class FontLibrary(private val context: Context) {
         source.copyTo(target)
         if (fileTypeface(target) == null) {
             target.delete()
-            throw IllegalArgumentException("o Android não conseguiu ler esta fonte")
+            throw IllegalArgumentException(context.getString(R.string.fonts_error_unreadable))
         }
         val id = FontConfig.FILE_PREFIX + target.name
         cache.remove(id)

@@ -49,7 +49,10 @@ import io.github.italobnunes.heimdall.core.model.ClockConfig
 import io.github.italobnunes.heimdall.core.model.ClockFormat
 import io.github.italobnunes.heimdall.core.model.LauncherConfig
 import io.github.italobnunes.heimdall.fonts.LocalElementStyles
+import androidx.compose.ui.res.stringResource
+import io.github.italobnunes.heimdall.R
 import io.github.italobnunes.heimdall.ui.MenuOption
+import io.github.italobnunes.heimdall.ui.displayName
 import io.github.italobnunes.heimdall.ui.OptionsDialog
 import io.github.italobnunes.heimdall.ui.TextInputDialog
 import kotlinx.coroutines.android.awaitFrame
@@ -147,7 +150,7 @@ fun HomeScreen(
 
         if (rows.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Procurando apps…", color = Color.White)
+                Text(stringResource(R.string.home_searching_apps), color = Color.White)
             }
         }
 
@@ -178,7 +181,7 @@ fun HomeScreen(
                 items(items, key = { it.key }) { item ->
                     when (item) {
                         is HomeItem.Title -> Text(
-                            text = styles.categoryTitle.text(item.row.category.name),
+                            text = styles.categoryTitle.text(item.row.category.displayName()),
                             style = styles.categoryTitle.style,
                             modifier = Modifier.padding(start = 48.dp, top = 12.dp, bottom = 4.dp),
                         )
@@ -220,19 +223,23 @@ fun HomeScreen(
             options = buildList {
                 val custom = m.category.type == CategoryType.CUSTOM
                 if (custom) {
-                    add(MenuOption("Mover para a esquerda") { actions.moveInCategory(m.category.id, m.app, -1) })
-                    add(MenuOption("Mover para a direita") { actions.moveInCategory(m.category.id, m.app, +1) })
+                    add(MenuOption(stringResource(R.string.home_move_left)) { actions.moveInCategory(m.category.id, m.app, -1) })
+                    add(MenuOption(stringResource(R.string.home_move_right)) { actions.moveInCategory(m.category.id, m.app, +1) })
                 }
-                add(MenuOption("Adicionar a uma categoria…") { menu = MenuState.AddTo(m.app) })
-                if (custom) add(MenuOption("Remover de \"${m.category.name}\"") { actions.removeFromCategory(m.category.id, m.app) })
-                add(MenuOption("Personalizar card…") { actions.customizeCard(m.app) })
-                add(MenuOption("Renomear…") { menu = MenuState.Rename(m.app) })
+                add(MenuOption(stringResource(R.string.home_add_to_category)) { menu = MenuState.AddTo(m.app) })
+                if (custom) {
+                    add(MenuOption(stringResource(R.string.home_remove_from_category, m.category.displayName())) {
+                        actions.removeFromCategory(m.category.id, m.app)
+                    })
+                }
+                add(MenuOption(stringResource(R.string.home_customize_card)) { actions.customizeCard(m.app) })
+                add(MenuOption(stringResource(R.string.home_rename)) { menu = MenuState.Rename(m.app) })
                 if (m.app.isInput) {
-                    add(MenuOption("Ocultar entrada") { actions.hide(m.app) })
+                    add(MenuOption(stringResource(R.string.home_hide_input)) { actions.hide(m.app) })
                 } else {
-                    add(MenuOption("Ocultar app") { actions.hide(m.app) })
-                    add(MenuOption("Informações do app") { actions.openAppInfo(m.app) })
-                    add(MenuOption("Desinstalar") { actions.uninstall(m.app) })
+                    add(MenuOption(stringResource(R.string.home_hide_app)) { actions.hide(m.app) })
+                    add(MenuOption(stringResource(R.string.home_app_info)) { actions.openAppInfo(m.app) })
+                    add(MenuOption(stringResource(R.string.home_uninstall)) { actions.uninstall(m.app) })
                 }
             },
             onDismiss = { if (menu === m) menu = null },
@@ -240,17 +247,17 @@ fun HomeScreen(
         is MenuState.AddTo -> {
             val targets = config.categories.filter { it.type == CategoryType.CUSTOM && m.app.key !in it.appKeys }
             OptionsDialog(
-                title = "Adicionar \"${m.app.label}\" a…",
+                title = stringResource(R.string.home_add_to_title, m.app.label),
                 options = if (targets.isEmpty()) {
-                    listOf(MenuOption("Nenhuma categoria disponível (crie uma em Ajustes › Categorias)") {})
+                    listOf(MenuOption(stringResource(R.string.home_no_categories)) {})
                 } else {
-                    targets.map { cat -> MenuOption(cat.name) { actions.addToCategory(cat.id, m.app) } }
+                    targets.map { cat -> MenuOption(cat.displayName()) { actions.addToCategory(cat.id, m.app) } }
                 },
                 onDismiss = { if (menu === m) menu = null },
             )
         }
         is MenuState.Rename -> TextInputDialog(
-            title = "Novo nome para o app",
+            title = stringResource(R.string.home_rename_title),
             initial = m.app.label,
             onConfirm = { actions.rename(m.app, it) },
             onDismiss = { if (menu === m) menu = null },
@@ -284,7 +291,7 @@ private fun TopBar(clock: ClockConfig, onOpenSettings: () -> Unit) {
             .padding(start = 48.dp, end = 48.dp, top = 24.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Button(onClick = onOpenSettings) { Text("⚙  Ajustes") }
+        Button(onClick = onOpenSettings) { Text("⚙  " + stringResource(R.string.home_settings_button)) }
         Spacer(Modifier.weight(1f))
         val styles = LocalElementStyles.current
         Column(horizontalAlignment = Alignment.End) {

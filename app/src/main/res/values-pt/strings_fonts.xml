@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Espaço entre letras -->
+    <string name="fonts_letter_spacing_normal">Normal</string>
+    <string name="fonts_letter_spacing_slight">Leve</string>
+    <string name="fonts_letter_spacing_medium">Médio</string>
+    <string name="fonts_letter_spacing_wide">Largo</string>
+    <string name="fonts_letter_spacing_extra_wide">Bem largo</string>
+    <string name="fonts_letter_spacing_tight">Justo</string>
+
+    <!-- Cores dos textos -->
+    <string name="fonts_color_white">Branco (padrão)</string>
+    <string name="fonts_color_amber">Âmbar</string>
+    <string name="fonts_color_light_yellow">Amarelo-claro</string>
+    <string name="fonts_color_aqua">Verde-água</string>
+    <string name="fonts_color_light_blue">Azul-claro</string>
+    <string name="fonts_color_lilac">Lilás</string>
+    <string name="fonts_color_pink">Rosa</string>
+    <string name="fonts_color_gray">Cinza</string>
+    <string name="fonts_color_black">Preto</string>
+
+    <!-- Fontes -->
+    <string name="fonts_summary_default">Padrão</string>
+    <string name="fonts_summary_custom">Personalizado</string>
+    <string name="fonts_title">Fontes</string>
+    <string name="fonts_subtitle">As mudanças aparecem na hora, na prévia ao lado</string>
+    <string name="fonts_header_interface">Interface</string>
+    <string name="fonts_ui_font">Fonte da interface</string>
+    <string name="fonts_ui_font_desc">Menus, ajustes e textos sem estilo próprio</string>
+    <string name="fonts_text_size">Tamanho dos textos</string>
+    <string name="fonts_press_ok_toggle">Aperte OK para alternar</string>
+    <string name="fonts_header_home">Tela inicial</string>
+    <string name="fonts_element_desc">Fonte, tamanho, peso, cor, sombra e espaçamento</string>
+    <string name="fonts_header_my_fonts">Minhas fontes</string>
+    <string name="fonts_manage">Gerenciar fontes</string>
+    <string name="fonts_manage_desc">Importar arquivos TTF/OTF da TV ou de um pendrive</string>
+    <string name="fonts_reset_all">Restaurar fontes padrão</string>
+    <string name="fonts_reset_all_confirm">Voltar todas as fontes e estilos ao padrão?</string>
+    <string name="fonts_restore">Restaurar</string>
+
+    <!-- Estilo de um elemento -->
+    <string name="fonts_element_subtitle">Aperte OK para alternar entre as opções</string>
+    <string name="fonts_font">Fonte</string>
+    <string name="fonts_same_as_interface">Igual à interface</string>
+    <string name="fonts_size">Tamanho</string>
+    <string name="fonts_weight">Peso</string>
+    <string name="fonts_italic">Itálico</string>
+    <string name="fonts_color">Cor</string>
+    <string name="fonts_shadow">Sombra</string>
+    <string name="fonts_letter_spacing">Espaço entre letras</string>
+    <string name="fonts_uppercase">Letras maiúsculas</string>
+    <string name="fonts_reset_element">Restaurar o padrão deste texto</string>
+    <string name="fonts_clock_note">Formato da hora e data: Ajustes › Relógio.</string>
+
+    <!-- Escolha de fonte e gerenciador -->
+    <string name="fonts_picker_title_element">Fonte: %1$s</string>
+    <string name="fonts_picker_subtitle">Cada nome aparece na própria fonte</string>
+    <string name="fonts_in_use">Em uso</string>
+    <string name="fonts_header_system">Fontes do sistema</string>
+    <string name="fonts_loading">Carregando…</string>
+    <string name="fonts_none_imported_yet">Nenhuma fonte importada ainda.</string>
+    <string name="fonts_import">Importar fonte (TTF/OTF)…</string>
+    <string name="fonts_manager_subtitle">Aperte OK numa fonte para excluí-la</string>
+    <string name="fonts_import_desc">Da memória da TV ou de um pendrive</string>
+    <string name="fonts_none_imported_help">Nenhuma fonte importada. Copie arquivos .ttf ou .otf para um pendrive ou para a TV (por exemplo, fontes de licença livre do Google Fonts baixadas no computador).</string>
+    <string name="fonts_delete_confirm">Excluir a fonte \"%1$s\"? Textos que a usam voltam à fonte padrão.</string>
+    <string name="fonts_delete">Excluir</string>
+
+    <!-- Fontes do sistema -->
+    <string name="fonts_system_default">Padrão (Roboto)</string>
+    <string name="fonts_system_condensed">Condensada</string>
+    <string name="fonts_system_serif">Serifada</string>
+    <string name="fonts_system_mono">Monoespaçada</string>
+    <string name="fonts_system_casual">Casual</string>
+    <string name="fonts_system_cursive">Cursiva</string>
+    <string name="fonts_system_smallcaps">Versalete</string>
+
+    <!-- Erros de importação de fonte -->
+    <string name="fonts_error_size">o arquivo está vazio ou passa de 30 MB</string>
+    <string name="fonts_error_not_font">o arquivo não é uma fonte TTF ou OTF</string>
+    <string name="fonts_error_unreadable">o Android não conseguiu ler esta fonte</string>
+
+    <!-- Backup -->
+    <string name="fonts_backup_title">Backup e temas</string>
+    <string name="fonts_backup_subtitle">Arquivos .zip com configuração, imagens e fontes</string>
+    <string name="fonts_backup_now">Fazer backup agora…</string>
+    <string name="fonts_backup_now_desc">Categorias, apps ocultos, nomes, cards, wallpaper, fontes e ajustes</string>
+    <string name="fonts_backup_export_theme">Exportar tema…</string>
+    <string name="fonts_backup_export_theme_desc">Só a aparência: wallpaper, estilo dos cards, fontes e relógio</string>
+    <string name="fonts_backup_restore">Restaurar backup ou tema…</string>
+    <string name="fonts_backup_restore_desc">Escolha um arquivo .zip da TV ou de um pendrive</string>
+    <string name="fonts_backup_last">Último: %1$s</string>
+    <string name="fonts_backup_auto">Backup automático diário</string>
+    <string name="fonts_backup_auto_desc">Salva %1$s na pasta Heimdall da memória da TV</string>
+    <string name="fonts_backup_no_permission">Sem permissão para gravar na memória da TV: só os pendrives estarão disponíveis.</string>
+    <string name="fonts_backup_restore_note">Restaurar um backup substitui a configuração atual. Um tema muda só a aparência.</string>
+    <string name="fonts_backup_export_title_theme">Exportar tema</string>
+    <string name="fonts_backup_export_title_backup">Fazer backup</string>
+    <string name="fonts_backup_where">Onde salvar o arquivo?</string>
+    <string name="fonts_backup_no_destination">Nenhum local disponível. Conecte um pendrive ou conceda a permissão de armazenamento.</string>
+    <string name="fonts_backup_saved">Salvo: %1$s</string>
+    <string name="fonts_backup_save_failed">Não foi possível salvar: %1$s</string>
+    <string name="fonts_backup_saving">Salvando…</string>
+    <string name="fonts_backup_kind_backup">Backup</string>
+    <string name="fonts_backup_kind_theme">Tema</string>
+    <string name="fonts_backup_dest_tv">Memória da TV (pasta Heimdall)</string>
+    <string name="fonts_backup_dest_usb">Pendrive %1$d</string>
+
+    <!-- Erros de backup -->
+    <string name="fonts_backup_error_mkdir">não foi possível criar a pasta %1$s</string>
+    <string name="fonts_backup_error_save">não foi possível salvar %1$s</string>
+    <string name="fonts_backup_error_not_backup">o arquivo não é um backup do Heimdall</string>
+    <string name="fonts_backup_error_incomplete">o backup está incompleto</string>
+    <string name="fonts_backup_error_invalid_config">a configuração do backup é inválida</string>
+    <string name="fonts_backup_error_too_big">o backup passa de 200 MB</string>
+</resources>

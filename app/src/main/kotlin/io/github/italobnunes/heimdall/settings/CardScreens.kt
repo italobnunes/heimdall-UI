@@ -35,6 +35,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
@@ -43,6 +45,7 @@ import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.italobnunes.heimdall.AppContainer
+import io.github.italobnunes.heimdall.R
 import io.github.italobnunes.heimdall.Screen
 import io.github.italobnunes.heimdall.core.data.AppVisuals
 import io.github.italobnunes.heimdall.core.data.IconPacks
@@ -66,6 +69,7 @@ import io.github.italobnunes.heimdall.ui.SettingItem
 import io.github.italobnunes.heimdall.ui.SettingNote
 import io.github.italobnunes.heimdall.ui.SettingsPage
 import io.github.italobnunes.heimdall.ui.TextInputDialog
+import io.github.italobnunes.heimdall.ui.label
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.withContext
@@ -101,67 +105,68 @@ fun CardSettingsScreen(config: LauncherConfig, apps: List<AppEntry>, container: 
     val samples = remember(config, apps) { previewApps(config, apps) }
 
     SettingsPage(
-        title = "Cards",
-        subtitle = "Aperte OK para alternar entre as opções",
+        title = stringResource(R.string.visual_cards_title),
+        subtitle = stringResource(R.string.visual_cards_subtitle),
         preview = { CardsPreview(samples, config, container.visuals) },
     ) {
-        item { SettingHeader("Formato") }
-        item { SettingItem("Formato", cards.shape.label) { edit { it.copy(shape = CardShape.entries.next(it.shape)) } } }
-        item { SettingItem("Tamanho", cards.size.label) { edit { it.copy(size = CardSize.entries.next(it.size)) } } }
+        item { SettingHeader(stringResource(R.string.visual_cards_header_shape)) }
+        item { SettingItem(stringResource(R.string.visual_cards_shape), cards.shape.label()) { edit { it.copy(shape = CardShape.entries.next(it.shape)) } } }
+        item { SettingItem(stringResource(R.string.visual_cards_size), cards.size.label()) { edit { it.copy(size = CardSize.entries.next(it.size)) } } }
         item {
             val current = closestInt(RADII, cards.cornerRadius)
-            SettingItem("Cantos arredondados", "${cards.cornerRadius} dp") { edit { it.copy(cornerRadius = RADII.next(current)) } }
+            SettingItem(stringResource(R.string.visual_cards_corner_radius), "${cards.cornerRadius} dp") { edit { it.copy(cornerRadius = RADII.next(current)) } }
         }
-        item { SettingItem("Nome do app", cards.labelMode.label) { edit { it.copy(labelMode = LabelMode.entries.next(it.labelMode)) } } }
+        item { SettingItem(stringResource(R.string.visual_cards_app_name), cards.labelMode.label()) { edit { it.copy(labelMode = LabelMode.entries.next(it.labelMode)) } } }
 
-        item { SettingHeader("Ícones") }
+        item { SettingHeader(stringResource(R.string.visual_cards_header_icons)) }
         item {
-            val packLabel = cards.iconPack?.let { pkg -> packs.find { it.packageName == pkg }?.label ?: "Não instalado" } ?: "Nenhum"
+            val notInstalled = stringResource(R.string.visual_cards_pack_not_installed)
+            val packLabel = cards.iconPack?.let { pkg -> packs.find { it.packageName == pkg }?.label ?: notInstalled } ?: stringResource(R.string.common_none)
             SettingItem(
-                "Pacote de ícones",
+                stringResource(R.string.visual_cards_icon_pack),
                 packLabel,
-                if (packs.isEmpty()) "Nenhum instalado. Instale na TV um pacote de ícones de celular (APK)."
-                else "Troca os ícones de todos os apps que o pacote cobre",
+                if (packs.isEmpty()) stringResource(R.string.visual_cards_icon_pack_none_installed)
+                else stringResource(R.string.visual_cards_icon_pack_desc),
             ) { choosePack = true }
         }
         item {
-            SettingItem("Ícone em card 16:9", cards.iconInBanner.label, "Para apps sem banner próprio") {
+            SettingItem(stringResource(R.string.visual_cards_icon_in_banner), cards.iconInBanner.label(), stringResource(R.string.visual_cards_icon_in_banner_desc)) {
                 edit { it.copy(iconInBanner = IconInBanner.entries.next(it.iconInBanner)) }
             }
         }
         item {
-            SettingItem("Fundo do card", cards.background.label, "\"Cor do ícone\" usa a cor predominante de cada app") {
+            SettingItem(stringResource(R.string.visual_cards_background), cards.background.label(), stringResource(R.string.visual_cards_background_desc)) {
                 edit { it.copy(background = CardBackground.entries.next(it.background)) }
             }
         }
 
-        item { SettingHeader("Espaço e transparência") }
+        item { SettingHeader(stringResource(R.string.visual_cards_header_spacing)) }
         item {
             val current = closestInt(SPACINGS, cards.spacing)
-            SettingItem("Espaço entre cards", "${cards.spacing} dp") { edit { it.copy(spacing = SPACINGS.next(current)) } }
+            SettingItem(stringResource(R.string.visual_cards_spacing), "${cards.spacing} dp") { edit { it.copy(spacing = SPACINGS.next(current)) } }
         }
         item {
             val current = closestFloat(OPACITIES, cards.opacity)
-            SettingItem("Opacidade do fundo", current.percent()) { edit { it.copy(opacity = OPACITIES.next(current)) } }
+            SettingItem(stringResource(R.string.visual_cards_opacity), current.percent()) { edit { it.copy(opacity = OPACITIES.next(current)) } }
         }
 
-        item { SettingHeader("Efeito de foco") }
+        item { SettingHeader(stringResource(R.string.visual_cards_header_focus)) }
         item {
             val current = closestFloat(ZOOMS, cards.focusScale)
-            SettingItem("Zoom", if (current == 1f) "Sem zoom" else current.percent()) {
+            SettingItem(stringResource(R.string.visual_cards_zoom), if (current == 1f) stringResource(R.string.visual_cards_no_zoom) else current.percent()) {
                 edit { it.copy(focusScale = ZOOMS.next(current)) }
             }
         }
-        item { SettingItem("Borda", if (cards.focusBorder) "Sim" else "Não") { edit { it.copy(focusBorder = !it.focusBorder) } } }
-        item { SettingItem("Brilho", if (cards.focusGlow) "Sim" else "Não") { edit { it.copy(focusGlow = !it.focusGlow) } } }
+        item { SettingItem(stringResource(R.string.visual_cards_border), stringResource(if (cards.focusBorder) R.string.common_yes else R.string.common_no)) { edit { it.copy(focusBorder = !it.focusBorder) } } }
+        item { SettingItem(stringResource(R.string.visual_cards_glow), stringResource(if (cards.focusGlow) R.string.common_yes else R.string.common_no)) { edit { it.copy(focusGlow = !it.focusGlow) } } }
 
-        item { SettingNote("Para personalizar um app: na tela inicial, segure OK sobre ele e escolha \"Personalizar card\".") }
+        item { SettingNote(stringResource(R.string.visual_cards_customize_note)) }
     }
 
     if (choosePack) {
         OptionsDialog(
-            title = "Pacote de ícones",
-            options = listOf(MenuOption("Nenhum (ícones originais)") { edit { it.copy(iconPack = null) } }) +
+            title = stringResource(R.string.visual_cards_icon_pack),
+            options = listOf(MenuOption(stringResource(R.string.visual_cards_icon_pack_original)) { edit { it.copy(iconPack = null) } }) +
                 packs.map { pack -> MenuOption(pack.label) { edit { it.copy(iconPack = pack.packageName) } } },
             onDismiss = { choosePack = false },
         )
@@ -207,7 +212,7 @@ fun CardEditorScreen(
 ) {
     val app = remember(config, apps, appKey) { findApp(config, apps, appKey) }
     if (app == null) {
-        SettingsPage("Personalizar card") { item { SettingNote("Este app não está mais instalado.") } }
+        SettingsPage(stringResource(R.string.visual_card_editor_title)) { item { SettingNote(stringResource(R.string.visual_card_editor_not_installed)) } }
         return
     }
     val override = config.cardOverrides[appKey]
@@ -215,26 +220,26 @@ fun CardEditorScreen(
     var choosePack by remember { mutableStateOf(false) }
 
     SettingsPage(
-        title = "Personalizar card",
+        title = stringResource(R.string.visual_card_editor_title),
         subtitle = app.label,
         preview = {
             AppCard(app, config.cards, override, container.visuals, {}, {}, forceFocused = true, interactive = false)
         },
     ) {
-        item { SettingHeader("Imagem") }
+        item { SettingHeader(stringResource(R.string.visual_card_editor_header_image)) }
         item {
             SettingItem(
-                "Imagem própria…",
-                value = if (override?.imagePath != null) "Em uso" else null,
-                description = "PNG, JPG ou WebP do armazenamento interno ou de um pendrive",
+                stringResource(R.string.visual_card_editor_own_image),
+                value = if (override?.imagePath != null) stringResource(R.string.visual_card_editor_in_use) else null,
+                description = stringResource(R.string.visual_card_editor_own_image_desc),
                 selected = override?.imagePath != null,
             ) { navigate(Screen.CardImagePicker(appKey)) }
         }
         item {
             SettingItem(
-                "Ícone de um pacote…",
+                stringResource(R.string.visual_card_editor_pack_icon),
                 value = override?.packIcon?.drawable,
-                description = if (packs.isEmpty()) "Nenhum pacote de ícones instalado" else "Escolha entre os ícones dos pacotes instalados",
+                description = if (packs.isEmpty()) stringResource(R.string.visual_card_editor_pack_icon_none) else stringResource(R.string.visual_card_editor_pack_icon_desc),
                 selected = override?.packIcon != null,
             ) {
                 when (packs.size) {
@@ -245,13 +250,13 @@ fun CardEditorScreen(
             }
         }
 
-        item { SettingHeader("Formato") }
+        item { SettingHeader(stringResource(R.string.visual_cards_header_shape)) }
         item {
             val options = listOf(null, CardShape.BANNER, CardShape.ICON)
             SettingItem(
-                "Formato deste card",
-                override?.shape?.label ?: "Igual aos outros",
-                "Permite misturar banners e ícones na mesma fileira",
+                stringResource(R.string.visual_card_editor_shape),
+                override?.shape?.label() ?: stringResource(R.string.visual_card_editor_shape_same),
+                stringResource(R.string.visual_card_editor_shape_desc),
             ) {
                 val nextShape = options.next(override?.shape)
                 container.edit { editCardOverride(appKey) { it.copy(shape = nextShape) } }
@@ -259,9 +264,9 @@ fun CardEditorScreen(
         }
 
         if (override != null) {
-            item { SettingHeader("Original") }
+            item { SettingHeader(stringResource(R.string.visual_card_editor_header_original)) }
             item {
-                SettingItem("Restaurar o card original", description = "Remove a imagem, o ícone e o formato deste card") {
+                SettingItem(stringResource(R.string.visual_card_editor_restore), description = stringResource(R.string.visual_card_editor_restore_desc)) {
                     container.restoreCard(appKey)
                 }
             }
@@ -270,7 +275,7 @@ fun CardEditorScreen(
 
     if (choosePack) {
         OptionsDialog(
-            title = "Escolha o pacote",
+            title = stringResource(R.string.visual_card_editor_choose_pack),
             options = packs.map { pack -> MenuOption(pack.label) { navigate(Screen.IconPicker(appKey, pack.packageName)) } },
             onDismiss = { choosePack = false },
         )
@@ -331,21 +336,25 @@ fun IconPickerScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Escolher ícone", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.visual_icon_picker_title), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                 val status = when {
-                    icons == null -> "Lendo o pacote…"
-                    shown.isEmpty() && query.isNotEmpty() -> "Nenhum ícone com \"$query\""
-                    shown.isEmpty() -> "Este pacote não tem uma lista de ícones legível"
+                    icons == null -> stringResource(R.string.visual_icon_picker_loading)
+                    shown.isEmpty() && query.isNotEmpty() -> stringResource(R.string.visual_icon_picker_no_match, query)
+                    shown.isEmpty() -> stringResource(R.string.visual_icon_picker_unreadable)
                     else -> buildString {
-                        append("${app?.label ?: ""} · ${shown.size} ícones")
-                        if (query.isNotEmpty()) append(" com \"$query\"")
+                        val appLabel = app?.label ?: ""
+                        if (query.isNotEmpty()) {
+                            append(pluralStringResource(R.plurals.visual_icon_picker_count_query, shown.size, appLabel, shown.size, query))
+                        } else {
+                            append(pluralStringResource(R.plurals.visual_icon_picker_count, shown.size, appLabel, shown.size))
+                        }
                         focusedName?.let { append(" · $it") }
                     }
                 }
                 Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Button(onClick = { searching = true }, modifier = Modifier.focusRequester(searchButton)) {
-                Text(if (query.isEmpty()) "Buscar…" else "Buscar: $query")
+                Text(if (query.isEmpty()) stringResource(R.string.visual_icon_picker_search) else stringResource(R.string.visual_icon_picker_search_query, query))
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -377,7 +386,7 @@ fun IconPickerScreen(
 
     if (searching) {
         TextInputDialog(
-            title = "Buscar ícone (em branco mostra todos)",
+            title = stringResource(R.string.visual_icon_picker_search_dialog),
             initial = query,
             onConfirm = { query = it.trim() },
             onDismiss = { searching = false },

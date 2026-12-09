@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings: main menu, clock, hidden apps, categories, parental controls, Home button, dialogs. -->
+<resources>
+    <!-- Shared -->
+    <string name="settings_save">Save</string>
+    <string name="settings_delete">Delete</string>
+    <string name="settings_remove">Remove</string>
+    <string name="settings_active">Active</string>
+    <string name="settings_inactive">Inactive</string>
+
+    <!-- Main menu -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_categories">Categories</string>
+    <string name="settings_categories_desc">Create, rename, reorder and choose apps</string>
+    <string name="settings_wallpaper">Wallpaper</string>
+    <string name="settings_wallpaper_desc">Photo, slideshow, color or gradient background</string>
+    <string name="settings_cards">Cards</string>
+    <string name="settings_cards_desc">Shape, icon pack, focus effects</string>
+    <string name="settings_fonts">Fonts</string>
+    <string name="settings_fonts_default">Default</string>
+    <string name="settings_fonts_custom">Custom</string>
+    <string name="settings_fonts_desc">Interface font, clock style, titles and names, TTF/OTF fonts</string>
+    <string name="settings_clock">Clock</string>
+    <string name="settings_hidden_apps">Hidden apps</string>
+    <string name="settings_screen_protection">Screen protection</string>
+    <string name="settings_screen_protection_off">Off</string>
+    <string name="settings_screen_protection_after">After %1$d min</string>
+    <string name="settings_screen_protection_desc">Dims the idle home screen to prevent burn-in. Press OK to change</string>
+    <string name="settings_backup">Backup and themes</string>
+    <string name="settings_backup_desc">Save, restore and share your setup</string>
+    <string name="settings_parental">Parental controls</string>
+    <string name="settings_parental_desc">PIN to open selected apps and settings</string>
+    <string name="settings_home_button">Home button</string>
+    <string name="settings_home_button_desc">Make Heimdall open when you press Home</string>
+    <string name="settings_tv_settings">TV settings</string>
+    <string name="settings_tv_settings_desc">Opens the system settings</string>
+
+    <!-- Clock -->
+    <string name="settings_clock_format">Time format</string>
+    <string name="settings_clock_show_date">Show date</string>
+    <string name="settings_clock_time_font">Time font, color and shadow</string>
+    <string name="settings_clock_time_font_desc">Also in Settings › Fonts</string>
+    <string name="settings_clock_date_font">Date font, color and shadow</string>
+
+    <!-- Hidden apps -->
+    <string name="settings_hidden_apps_subtitle">Press OK on an app to show it again</string>
+    <string name="settings_hidden_apps_empty">No hidden apps. To hide one, hold OK on an app on the home screen.</string>
+    <string name="settings_hidden_apps_show">Show</string>
+
+    <!-- Categories -->
+    <string name="settings_categories_subtitle">Rows on the home screen follow this order</string>
+    <string name="settings_categories_start_tag">start</string>
+    <string name="settings_categories_new_custom">+ New custom category</string>
+    <string name="settings_categories_add_automatic">+ Add automatic category</string>
+    <string name="settings_categories_empty_note">Empty categories don\'t appear on the home screen.</string>
+    <string name="settings_categories_new_name">New category name</string>
+    <string name="settings_categories_automatic_title">Automatic category</string>
+    <string name="settings_category_custom">Custom category</string>
+    <string name="settings_category_automatic">Automatic · %1$s</string>
+    <string name="settings_category_choose_apps">Choose apps…</string>
+    <string name="settings_category_rename">Rename…</string>
+    <string name="settings_category_sort">Sort order</string>
+    <string name="settings_category_sort_manual">Manual</string>
+    <string name="settings_category_sort_manual_desc">\"Manual\" follows the order you set</string>
+    <string name="settings_category_layout">Layout</string>
+    <string name="settings_category_max_items">App limit</string>
+    <string name="settings_category_no_limit">No limit</string>
+    <string name="settings_category_grid_rows">Grid rows</string>
+    <string name="settings_category_start">Start category</string>
+    <string name="settings_category_start_desc">Gets focus when the launcher opens and when you press Home</string>
+    <string name="settings_category_move_up">Move up</string>
+    <string name="settings_category_move_down">Move down</string>
+    <string name="settings_category_delete">Delete category</string>
+    <string name="settings_category_rename_title">Rename category</string>
+    <string name="settings_category_delete_confirm">Delete \"%1$s\"? The apps stay installed.</string>
+    <plurals name="settings_category_apps_subtitle">
+        <item quantity="one">OK selects or deselects · %d app in this category</item>
+        <item quantity="other">OK selects or deselects · %d apps in this category</item>
+    </plurals>
+
+    <!-- Parental controls -->
+    <string name="settings_parental_subtitle">Asks for a PIN to open selected apps and Heimdall\'s settings</string>
+    <string name="settings_parental_create_pin">Create PIN</string>
+    <string name="settings_parental_pin_digits">%1$d digits</string>
+    <string name="settings_parental_locked_apps">Locked apps</string>
+    <string name="settings_parental_locked_apps_desc">Also applies to HDMI inputs</string>
+    <string name="settings_parental_lock_settings">Protect settings</string>
+    <string name="settings_parental_lock_settings_desc">Asks for the PIN to open settings and the card menu</string>
+    <string name="settings_parental_schedule">Lock schedule</string>
+    <string name="settings_parental_schedule_range">From %1$s to %2$s</string>
+    <string name="settings_parental_all_day">All day</string>
+    <string name="settings_parental_schedule_desc">Outside these hours, locked apps open without a PIN</string>
+    <string name="settings_parental_lock_start">Lock starts</string>
+    <string name="settings_parental_lock_end">Lock ends</string>
+    <string name="settings_parental_change_pin">Change PIN</string>
+    <string name="settings_parental_remove_pin">Remove PIN</string>
+    <string name="settings_parental_remove_pin_desc">Turns off parental controls</string>
+    <string name="settings_parental_note_scope">The lock works inside Heimdall. To also stop apps from being opened through the TV settings, turn on \"Protect settings\" and, if your TV has one, also use the system\'s restricted profile.</string>
+    <string name="settings_parental_note_forgot">Forgot the PIN? Clear Heimdall\'s data in the TV settings (this also erases your customization).</string>
+    <string name="settings_parental_new_pin">New PIN</string>
+    <string name="settings_parental_confirm_pin">Confirm PIN</string>
+    <string name="settings_parental_choose_digits">Choose %1$d digits</string>
+    <string name="settings_parental_type_again">Enter it again</string>
+    <string name="settings_parental_pin_mismatch">The PINs don\'t match. Start over</string>
+    <string name="settings_parental_remove_confirm">Remove the PIN and unlock all apps?</string>
+    <string name="settings_parental_locked_subtitle">Press OK to lock or unlock</string>
+    <string name="settings_parental_locked">🔒 Locked</string>
+    <string name="settings_parental_unlocked">Unlocked</string>
+    <string name="settings_pin_too_many_attempts">Too many attempts. Wait %1$d s</string>
+
+    <!-- Home button -->
+    <string name="settings_home_subtitle">Make Heimdall open whenever you press Home on the remote</string>
+    <string name="settings_home_accessibility">Accessibility service</string>
+    <string name="settings_home_enabled">Enabled</string>
+    <string name="settings_home_disabled">Disabled</string>
+    <string name="settings_home_accessibility_desc">Open the TV\'s accessibility settings and turn on \"%1$s\"</string>
+    <string name="settings_home_intercept">Intercept Home key</string>
+    <string name="settings_home_intercept_desc">Turn off if the remote stops responding to Home</string>
+    <string name="settings_home_replace_stock">Replace stock launcher</string>
+    <string name="settings_home_replace_stock_desc">Reopens Heimdall if the original home screen appears</string>
+    <string name="settings_home_open_on_wake">Open when the TV turns on</string>
+    <string name="settings_home_open_on_wake_desc">After startup and when leaving standby</string>
+    <string name="settings_home_choose_default">Choose default home screen</string>
+    <string name="settings_home_choose_default_desc">Only works on TVs that allow changing the launcher</string>
+    <string name="settings_home_adb_note">If the TV won\'t let you turn on the service from the menu, use ADB on a computer:</string>
+    <string name="settings_home_adb_connect">adb connect &lt;TV-IP&gt;</string>
+    <string name="settings_home_disable_stock_note">Optional, to fully disable the original home screen (reversible with pm enable):</string>
+</resources>

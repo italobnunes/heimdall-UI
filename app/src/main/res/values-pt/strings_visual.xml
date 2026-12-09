@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Telas de cards, wallpaper e seletor de arquivos. -->
+<resources>
+    <!-- Ajustes dos cards -->
+    <string name="visual_cards_title">Cards</string>
+    <string name="visual_cards_subtitle">Aperte OK para alternar entre as opções</string>
+    <string name="visual_cards_header_shape">Formato</string>
+    <string name="visual_cards_shape">Formato</string>
+    <string name="visual_cards_size">Tamanho</string>
+    <string name="visual_cards_corner_radius">Cantos arredondados</string>
+    <string name="visual_cards_app_name">Nome do app</string>
+    <string name="visual_cards_header_icons">Ícones</string>
+    <string name="visual_cards_icon_pack">Pacote de ícones</string>
+    <string name="visual_cards_pack_not_installed">Não instalado</string>
+    <string name="visual_cards_icon_pack_none_installed">Nenhum instalado. Instale na TV um pacote de ícones de celular (APK).</string>
+    <string name="visual_cards_icon_pack_desc">Troca os ícones de todos os apps que o pacote cobre</string>
+    <string name="visual_cards_icon_pack_original">Nenhum (ícones originais)</string>
+    <string name="visual_cards_icon_in_banner">Ícone em card 16:9</string>
+    <string name="visual_cards_icon_in_banner_desc">Para apps sem banner próprio</string>
+    <string name="visual_cards_background">Fundo do card</string>
+    <string name="visual_cards_background_desc">\"Cor do ícone\" usa a cor predominante de cada app</string>
+    <string name="visual_cards_header_spacing">Espaço e transparência</string>
+    <string name="visual_cards_spacing">Espaço entre cards</string>
+    <string name="visual_cards_opacity">Opacidade do fundo</string>
+    <string name="visual_cards_header_focus">Efeito de foco</string>
+    <string name="visual_cards_zoom">Zoom</string>
+    <string name="visual_cards_no_zoom">Sem zoom</string>
+    <string name="visual_cards_border">Borda</string>
+    <string name="visual_cards_glow">Brilho</string>
+    <string name="visual_cards_customize_note">Para personalizar um app: na tela inicial, segure OK sobre ele e escolha \"Personalizar card\".</string>
+
+    <!-- Personalização de um card -->
+    <string name="visual_card_editor_title">Personalizar card</string>
+    <string name="visual_card_editor_not_installed">Este app não está mais instalado.</string>
+    <string name="visual_card_editor_header_image">Imagem</string>
+    <string name="visual_card_editor_own_image">Imagem própria…</string>
+    <string name="visual_card_editor_in_use">Em uso</string>
+    <string name="visual_card_editor_own_image_desc">PNG, JPG ou WebP do armazenamento interno ou de um pendrive</string>
+    <string name="visual_card_editor_pack_icon">Ícone de um pacote…</string>
+    <string name="visual_card_editor_pack_icon_none">Nenhum pacote de ícones instalado</string>
+    <string name="visual_card_editor_pack_icon_desc">Escolha entre os ícones dos pacotes instalados</string>
+    <string name="visual_card_editor_shape">Formato deste card</string>
+    <string name="visual_card_editor_shape_same">Igual aos outros</string>
+    <string name="visual_card_editor_shape_desc">Permite misturar banners e ícones na mesma fileira</string>
+    <string name="visual_card_editor_header_original">Original</string>
+    <string name="visual_card_editor_restore">Restaurar o card original</string>
+    <string name="visual_card_editor_restore_desc">Remove a imagem, o ícone e o formato deste card</string>
+    <string name="visual_card_editor_choose_pack">Escolha o pacote</string>
+
+    <!-- Seletor de ícones -->
+    <string name="visual_icon_picker_title">Escolher ícone</string>
+    <string name="visual_icon_picker_loading">Lendo o pacote…</string>
+    <string name="visual_icon_picker_no_match">Nenhum ícone com \"%1$s\"</string>
+    <string name="visual_icon_picker_unreadable">Este pacote não tem uma lista de ícones legível</string>
+    <plurals name="visual_icon_picker_count">
+        <item quantity="one">%1$s · %2$d ícone</item>
+        <item quantity="other">%1$s · %2$d ícones</item>
+    </plurals>
+    <plurals name="visual_icon_picker_count_query">
+        <item quantity="one">%1$s · %2$d ícone com \"%3$s\"</item>
+        <item quantity="other">%1$s · %2$d ícones com \"%3$s\"</item>
+    </plurals>
+    <string name="visual_icon_picker_search">Buscar…</string>
+    <string name="visual_icon_picker_search_query">Buscar: %1$s</string>
+    <string name="visual_icon_picker_search_dialog">Buscar ícone (em branco mostra todos)</string>
+
+    <!-- Presets de wallpaper -->
+    <string name="visual_color_night_blue">Azul-noite</string>
+    <string name="visual_color_black">Preto</string>
+    <string name="visual_color_graphite">Grafite</string>
+    <string name="visual_color_forest_green">Verde-floresta</string>
+    <string name="visual_color_wine">Vinho</string>
+    <string name="visual_color_purple">Roxo</string>
+    <string name="visual_gradient_aurora">Aurora</string>
+    <string name="visual_gradient_twilight">Crepúsculo</string>
+    <string name="visual_gradient_ocean">Oceano</string>
+    <string name="visual_gradient_forest">Floresta</string>
+    <string name="visual_gradient_graphite">Grafite</string>
+
+    <!-- Ajustes do wallpaper -->
+    <string name="visual_interval_seconds">%1$d s</string>
+    <string name="visual_interval_minutes">%1$d min</string>
+    <string name="visual_interval_hours">%1$d h</string>
+    <string name="visual_wallpaper_title">Wallpaper</string>
+    <string name="visual_wallpaper_current">Atual: %1$s</string>
+    <string name="visual_wallpaper_header_type">Tipo de fundo</string>
+    <string name="visual_wallpaper_image">Foto fixa…</string>
+    <string name="visual_wallpaper_image_desc">Uma foto do armazenamento interno ou de um pendrive</string>
+    <string name="visual_wallpaper_slideshow">Slideshow de uma pasta…</string>
+    <string name="visual_wallpaper_slideshow_desc">As fotos da pasta se alternam no fundo</string>
+    <string name="visual_wallpaper_gradient">Degradê</string>
+    <string name="visual_wallpaper_color">Cor sólida</string>
+    <string name="visual_wallpaper_header_slideshow">Slideshow</string>
+    <string name="visual_wallpaper_interval">Trocar a cada</string>
+    <string name="visual_wallpaper_order">Ordem</string>
+    <string name="visual_wallpaper_transition">Transição</string>
+    <string name="visual_wallpaper_next_photo">Próxima foto agora</string>
+    <string name="visual_wallpaper_next_photo_desc">Na tela inicial: botão Play/Pause ou Avançar do controle</string>
+    <string name="visual_wallpaper_header_appearance">Aparência</string>
+    <string name="visual_wallpaper_scale">Encaixe da foto</string>
+    <string name="visual_wallpaper_scale_desc">Ajustar mostra a foto inteira, com fundo desfocado</string>
+    <string name="visual_wallpaper_saturation">Cores</string>
+    <string name="visual_wallpaper_saturation_desc">0% deixa a foto em preto e branco</string>
+    <string name="visual_wallpaper_blur">Desfoque</string>
+    <string name="visual_wallpaper_blur_desc">Fundo suave, que destaca os cards</string>
+    <string name="visual_wallpaper_dim">Escurecimento</string>
+    <string name="visual_wallpaper_dim_desc">Deixa os cards mais legíveis sobre o fundo</string>
+    <string name="visual_wallpaper_formats_note">Formatos aceitos: JPG, PNG, WebP e BMP.</string>
+    <string name="visual_wallpaper_choose_gradient">Escolha um degradê</string>
+    <string name="visual_wallpaper_choose_color">Escolha uma cor</string>
+
+    <!-- Seletor de arquivos -->
+    <string name="visual_files_choose_drive">Escolha uma unidade</string>
+    <string name="visual_files_permission_note">O Heimdall precisa de permissão para ler seus arquivos.</string>
+    <string name="visual_files_grant_permission">Conceder permissão</string>
+    <string name="visual_files_no_drives">Nenhuma unidade encontrada.</string>
+    <string name="visual_files_back">⬅\u0020\u0020Voltar</string>
+    <string name="visual_files_use_folder">✔\u0020\u0020Usar esta pasta</string>
+    <string name="visual_files_one_photo">1 foto</string>
+    <string name="visual_files_photos">%1$d fotos</string>
+    <string name="visual_files_use_folder_desc">Fotos das subpastas também entram no slideshow</string>
+    <string name="visual_files_loading">Carregando…</string>
+    <string name="visual_files_no_subfolders">Nenhuma subpasta aqui.</string>
+    <string name="visual_files_nothing_compatible">Nenhuma pasta ou arquivo compatível aqui.</string>
+</resources>

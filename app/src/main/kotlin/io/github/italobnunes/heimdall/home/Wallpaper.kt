@@ -28,6 +28,7 @@ import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.size.Precision
+import io.github.italobnunes.heimdall.R
 import io.github.italobnunes.heimdall.core.data.MediaStorage
 import io.github.italobnunes.heimdall.core.model.SlideshowOrder
 import io.github.italobnunes.heimdall.core.model.WallpaperConfig
@@ -41,21 +42,23 @@ import java.io.File
 
 /** Presets de cor e degradê oferecidos nas configurações. */
 object WallpaperPresets {
-    val colors: List<Pair<String, Long>> = listOf(
-        "Azul-noite" to 0xFF0B1020,
-        "Preto" to 0xFF000000,
-        "Grafite" to 0xFF1E1F24,
-        "Verde-floresta" to 0xFF0F2A1D,
-        "Vinho" to 0xFF2A0F18,
-        "Roxo" to 0xFF1E1233,
+    /** Nome (recurso de texto) e cor. */
+    val colors: List<Pair<Int, Long>> = listOf(
+        R.string.visual_color_night_blue to 0xFF0B1020,
+        R.string.visual_color_black to 0xFF000000,
+        R.string.visual_color_graphite to 0xFF1E1F24,
+        R.string.visual_color_forest_green to 0xFF0F2A1D,
+        R.string.visual_color_wine to 0xFF2A0F18,
+        R.string.visual_color_purple to 0xFF1E1233,
     )
 
-    val gradients: List<Pair<String, List<Color>>> = listOf(
-        "Aurora" to listOf(Color(0xFF0B1020), Color(0xFF1B2A4A), Color(0xFF0E3B43)),
-        "Crepúsculo" to listOf(Color(0xFF1A1033), Color(0xFF4A1E3F), Color(0xFF7A3B1E)),
-        "Oceano" to listOf(Color(0xFF02111F), Color(0xFF053052), Color(0xFF0A5C73)),
-        "Floresta" to listOf(Color(0xFF08130E), Color(0xFF14321F), Color(0xFF2E4A1A)),
-        "Grafite" to listOf(Color(0xFF0D0D10), Color(0xFF26262C), Color(0xFF3A3A42)),
+    /** Nome (recurso de texto) e cores do degradê. */
+    val gradients: List<Pair<Int, List<Color>>> = listOf(
+        R.string.visual_gradient_aurora to listOf(Color(0xFF0B1020), Color(0xFF1B2A4A), Color(0xFF0E3B43)),
+        R.string.visual_gradient_twilight to listOf(Color(0xFF1A1033), Color(0xFF4A1E3F), Color(0xFF7A3B1E)),
+        R.string.visual_gradient_ocean to listOf(Color(0xFF02111F), Color(0xFF053052), Color(0xFF0A5C73)),
+        R.string.visual_gradient_forest to listOf(Color(0xFF08130E), Color(0xFF14321F), Color(0xFF2E4A1A)),
+        R.string.visual_gradient_graphite to listOf(Color(0xFF0D0D10), Color(0xFF26262C), Color(0xFF3A3A42)),
     )
 }
 

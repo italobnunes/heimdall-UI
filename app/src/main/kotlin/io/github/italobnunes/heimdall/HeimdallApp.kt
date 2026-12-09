@@ -32,6 +32,10 @@ import kotlinx.coroutines.launch
 class HeimdallApp : Application(), SingletonImageLoader.Factory {
     val container by lazy { AppContainer(this) }
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
+
     /**
      * Carregador de imagens econômico: as fotos são arquivos locais, então não há cache em disco;
      * o cache de memória é pequeno (cabe a foto atual e a próxima do slideshow).

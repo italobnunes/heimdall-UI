@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Comuns -->
+    <string name="settings_save">Salvar</string>
+    <string name="settings_delete">Excluir</string>
+    <string name="settings_remove">Remover</string>
+    <string name="settings_active">Ativo</string>
+    <string name="settings_inactive">Inativo</string>
+
+    <!-- Menu principal -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_categories">Categorias</string>
+    <string name="settings_categories_desc">Criar, renomear, ordenar e escolher apps</string>
+    <string name="settings_wallpaper">Wallpaper</string>
+    <string name="settings_wallpaper_desc">Foto, slideshow, cor ou degradê de fundo</string>
+    <string name="settings_cards">Cards</string>
+    <string name="settings_cards_desc">Formato, pacote de ícones, efeitos de foco</string>
+    <string name="settings_fonts">Fontes</string>
+    <string name="settings_fonts_default">Padrão</string>
+    <string name="settings_fonts_custom">Personalizadas</string>
+    <string name="settings_fonts_desc">Fonte da interface, estilo do relógio, títulos e nomes, fontes TTF/OTF</string>
+    <string name="settings_clock">Relógio</string>
+    <string name="settings_hidden_apps">Apps ocultos</string>
+    <string name="settings_screen_protection">Proteção de tela</string>
+    <string name="settings_screen_protection_off">Desligada</string>
+    <string name="settings_screen_protection_after">Após %1$d min</string>
+    <string name="settings_screen_protection_desc">Escurece a tela inicial parada, contra marcas na tela (burn-in). Aperte OK para alternar</string>
+    <string name="settings_backup">Backup e temas</string>
+    <string name="settings_backup_desc">Salvar, restaurar e compartilhar a configuração</string>
+    <string name="settings_parental">Controle parental</string>
+    <string name="settings_parental_desc">PIN para abrir apps escolhidos e os ajustes</string>
+    <string name="settings_home_button">Botão Home</string>
+    <string name="settings_home_button_desc">Fazer o Heimdall abrir ao apertar Home</string>
+    <string name="settings_tv_settings">Configurações da TV</string>
+    <string name="settings_tv_settings_desc">Abre os ajustes do sistema</string>
+
+    <!-- Relógio -->
+    <string name="settings_clock_format">Formato da hora</string>
+    <string name="settings_clock_show_date">Mostrar data</string>
+    <string name="settings_clock_time_font">Fonte, cor e sombra da hora</string>
+    <string name="settings_clock_time_font_desc">Também em Ajustes › Fontes</string>
+    <string name="settings_clock_date_font">Fonte, cor e sombra da data</string>
+
+    <!-- Apps ocultos -->
+    <string name="settings_hidden_apps_subtitle">Aperte OK em um app para voltar a mostrá-lo</string>
+    <string name="settings_hidden_apps_empty">Nenhum app oculto. Para ocultar, segure OK sobre um app na tela inicial.</string>
+    <string name="settings_hidden_apps_show">Mostrar</string>
+
+    <!-- Categorias -->
+    <string name="settings_categories_subtitle">A ordem aqui é a ordem das fileiras na tela inicial</string>
+    <string name="settings_categories_start_tag">inicial</string>
+    <string name="settings_categories_new_custom">+ Nova categoria personalizada</string>
+    <string name="settings_categories_add_automatic">+ Adicionar categoria automática</string>
+    <string name="settings_categories_empty_note">Categorias vazias não aparecem na tela inicial.</string>
+    <string name="settings_categories_new_name">Nome da nova categoria</string>
+    <string name="settings_categories_automatic_title">Categoria automática</string>
+    <string name="settings_category_custom">Categoria personalizada</string>
+    <string name="settings_category_automatic">Automática · %1$s</string>
+    <string name="settings_category_choose_apps">Escolher apps…</string>
+    <string name="settings_category_rename">Renomear…</string>
+    <string name="settings_category_sort">Ordenação</string>
+    <string name="settings_category_sort_manual">Manual</string>
+    <string name="settings_category_sort_manual_desc">\"Manual\" segue a ordem que você definiu</string>
+    <string name="settings_category_layout">Exibição</string>
+    <string name="settings_category_max_items">Limite de apps</string>
+    <string name="settings_category_no_limit">Sem limite</string>
+    <string name="settings_category_grid_rows">Linhas da grade</string>
+    <string name="settings_category_start">Categoria inicial</string>
+    <string name="settings_category_start_desc">Recebe o foco ao abrir o launcher e ao apertar Home</string>
+    <string name="settings_category_move_up">Mover para cima</string>
+    <string name="settings_category_move_down">Mover para baixo</string>
+    <string name="settings_category_delete">Excluir categoria</string>
+    <string name="settings_category_rename_title">Renomear categoria</string>
+    <string name="settings_category_delete_confirm">Excluir \"%1$s\"? Os apps continuam instalados.</string>
+    <plurals name="settings_category_apps_subtitle">
+        <item quantity="one">OK marca ou desmarca · %d app na categoria</item>
+        <item quantity="other">OK marca ou desmarca · %d apps na categoria</item>
+    </plurals>
+
+    <!-- Controle parental -->
+    <string name="settings_parental_subtitle">Pede um PIN para abrir apps escolhidos e os ajustes do Heimdall</string>
+    <string name="settings_parental_create_pin">Criar PIN</string>
+    <string name="settings_parental_pin_digits">%1$d dígitos</string>
+    <string name="settings_parental_locked_apps">Apps bloqueados</string>
+    <string name="settings_parental_locked_apps_desc">Também vale para entradas HDMI</string>
+    <string name="settings_parental_lock_settings">Proteger os ajustes</string>
+    <string name="settings_parental_lock_settings_desc">Pede o PIN para abrir os ajustes e o menu dos cards</string>
+    <string name="settings_parental_schedule">Horário do bloqueio</string>
+    <string name="settings_parental_schedule_range">Das %1$s às %2$s</string>
+    <string name="settings_parental_all_day">O dia todo</string>
+    <string name="settings_parental_schedule_desc">Fora do horário, os apps bloqueados abrem sem PIN</string>
+    <string name="settings_parental_lock_start">Início do bloqueio</string>
+    <string name="settings_parental_lock_end">Fim do bloqueio</string>
+    <string name="settings_parental_change_pin">Trocar PIN</string>
+    <string name="settings_parental_remove_pin">Remover PIN</string>
+    <string name="settings_parental_remove_pin_desc">Desliga o controle parental</string>
+    <string name="settings_parental_note_scope">O bloqueio vale dentro do Heimdall. Para impedir também a abertura pelos ajustes da TV, ative \"Proteger os ajustes\" e, se a TV tiver, use também o perfil restrito do sistema.</string>
+    <string name="settings_parental_note_forgot">Esqueceu o PIN? Apague os dados do Heimdall nas configurações da TV (isso também apaga a personalização).</string>
+    <string name="settings_parental_new_pin">Novo PIN</string>
+    <string name="settings_parental_confirm_pin">Confirme o PIN</string>
+    <string name="settings_parental_choose_digits">Escolha %1$d dígitos</string>
+    <string name="settings_parental_type_again">Digite de novo</string>
+    <string name="settings_parental_pin_mismatch">Os PINs não conferem. Comece de novo</string>
+    <string name="settings_parental_remove_confirm">Remover o PIN e desbloquear todos os apps?</string>
+    <string name="settings_parental_locked_subtitle">Aperte OK para bloquear ou liberar</string>
+    <string name="settings_parental_locked">🔒 Bloqueado</string>
+    <string name="settings_parental_unlocked">Livre</string>
+    <string name="settings_pin_too_many_attempts">Muitas tentativas. Aguarde %1$d s</string>
+
+    <!-- Botão Home -->
+    <string name="settings_home_subtitle">Faça o Heimdall abrir sempre que apertar Home no controle</string>
+    <string name="settings_home_accessibility">Serviço de acessibilidade</string>
+    <string name="settings_home_enabled">Ativado</string>
+    <string name="settings_home_disabled">Desativado</string>
+    <string name="settings_home_accessibility_desc">Abra a acessibilidade da TV e ative \"%1$s\"</string>
+    <string name="settings_home_intercept">Interceptar tecla Home</string>
+    <string name="settings_home_intercept_desc">Desligue se o controle parar de responder ao Home</string>
+    <string name="settings_home_replace_stock">Substituir launcher de fábrica</string>
+    <string name="settings_home_replace_stock_desc">Reabre o Heimdall se a tela inicial original aparecer</string>
+    <string name="settings_home_open_on_wake">Abrir ao ligar a TV</string>
+    <string name="settings_home_open_on_wake_desc">Ao terminar de ligar e ao sair do standby</string>
+    <string name="settings_home_choose_default">Escolher tela inicial padrão</string>
+    <string name="settings_home_choose_default_desc">Funciona só em TVs que permitem trocar o launcher</string>
+    <string name="settings_home_adb_note">Se a TV não deixar ativar o serviço pelo menu, use o ADB num computador:</string>
+    <string name="settings_home_adb_connect">adb connect &lt;IP-da-TV&gt;</string>
+    <string name="settings_home_disable_stock_note">Opcional, para desativar de vez a tela inicial original (reversível com pm enable):</string>
+</resources>

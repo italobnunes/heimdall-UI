@@ -61,16 +61,38 @@ Pacotes de ícones são lidos só quando usados, e os ícones são carregados no
 As fontes são carregadas uma vez, fora da tela principal, assim que a configuração é lida.
 As fotos são decodificadas no tamanho da tela e o slideshow pausa quando o launcher não está visível.
 
-## Instalar numa TV pelo ADB
+## Instalar numa TV
 Use o APK **release** (`app-release.apk`), que é bem mais leve e rápido que o de debug.
-Por enquanto ele é assinado com a chave de teste.
+
+### Pelo ADB (recomendado)
+1. Na TV, ative as **opções do desenvolvedor** (Configurações › Preferências do dispositivo › Sobre › clique 7 vezes em
+   "Build") e, nelas, a **depuração por rede** (ou "depuração USB").
+2. Veja o IP da TV em Configurações › Rede.
+3. No computador, com o [platform-tools do Android](https://developer.android.com/tools/releases/platform-tools):
 ```
 adb connect <IP-da-TV>
 adb install -r app-release.apk
 adb shell settings put secure enabled_accessibility_services io.github.italobnunes.heimdall/io.github.italobnunes.heimdall.homekey.HomeKeyService
 adb shell settings put secure accessibility_enabled 1
 ```
+Os dois últimos comandos ativam o serviço do botão Home. Repita-os depois de cada atualização do app, porque o sistema
+desliga o serviço ao reinstalar.
+
+### Por pendrive
+Copie o APK para um pendrive e abra-o na TV com um gerenciador de arquivos. A TV pede permissão para instalar apps desse
+gerenciador. Depois, ative o serviço em Ajustes › Botão Home (se a TV não mostrar a opção, use os comandos de ADB acima).
+
+### Trocando da versão de teste para a release
+Até a v0.6.0 o APK era assinado com a chave de teste. A partir da v1.0.0 ele usa a chave própria do projeto, e o Android
+**não deixa atualizar** de uma para a outra. Antes de instalar a v1.0.0:
+1. No Heimdall antigo, faça um backup (Ajustes › Backup e temas › Fazer backup agora).
+2. Desinstale o Heimdall antigo: `adb uninstall io.github.italobnunes.heimdall`.
+3. Instale a nova versão e restaure o backup.
+
 No APK de debug o pacote é `io.github.italobnunes.heimdall.debug`.
+
+## Idiomas
+Português e inglês. Por padrão segue o idioma da TV. Dá para trocar em Ajustes › Idioma.
 
 ## Dispositivos de teste
 - Xiaomi Mi TV Stick (Android TV 9)
@@ -80,4 +102,10 @@ No APK de debug o pacote é `io.github.italobnunes.heimdall.debug`.
 - JDK 17, Android SDK 37
 - Kotlin + Jetpack Compose for TV
 - `gradlew assembleRelease` gera `app/build/outputs/apk/release/app-release.apk`
+- Chave de release: fica fora do repositório. O build lê `keystore.properties` na raiz do projeto ou em
+  `~/.heimdall/keystore.properties` (campos `storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Sem esse arquivo,
+  o release é assinado com a chave de debug. **Guarde uma cópia da chave e das senhas:** sem elas não dá para publicar
+  atualizações que instalem por cima.
+- Textos: inglês em `app/src/main/res/values/` e português em `values-pt/`, um arquivo `strings_<área>.xml` por área
+- Histórico de versões em [CHANGELOG.md](CHANGELOG.md)
 - `sample-iconpack/`: pacote de ícones mínimo, feito só para testes (`gradlew :sample-iconpack:assembleDebug`)

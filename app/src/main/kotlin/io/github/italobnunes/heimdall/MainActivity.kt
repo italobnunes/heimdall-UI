@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.italobnunes.heimdall.core.data.MediaStorage
 import io.github.italobnunes.heimdall.core.model.AppEntry
@@ -98,6 +99,10 @@ class MainActivity : ComponentActivity(), HomeActions {
         return super.dispatchKeyEvent(event)
     }
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { ThemedRoot() }
@@ -134,7 +139,7 @@ class MainActivity : ComponentActivity(), HomeActions {
     private fun navigate(screen: Screen) {
         // Com PIN definido, a tela do controle parental sempre pede o PIN.
         if (screen == Screen.Parental && container.config.value?.parental?.hasPin == true) {
-            requestPin("Controle parental") { backStack.add(screen) }
+            requestPin(getString(R.string.home_pin_parental)) { backStack.add(screen) }
         } else {
             backStack.add(screen)
         }
@@ -152,7 +157,7 @@ class MainActivity : ComponentActivity(), HomeActions {
 
     override fun guardSettings(action: () -> Unit) {
         val p = container.config.value?.parental
-        if (p != null && p.hasPin && p.lockSettings) requestPin("Ajustes protegidos", action) else action()
+        if (p != null && p.hasPin && p.lockSettings) requestPin(getString(R.string.home_pin_settings), action) else action()
     }
 
     private fun isLockedNow(app: AppEntry): Boolean {
@@ -195,7 +200,7 @@ class MainActivity : ComponentActivity(), HomeActions {
                 Screen.Backup -> BackupScreen(cfg, container, ::navigate)
                 is Screen.BackupExport -> BackupExportScreen(screen.themeOnly, cfg, container, ::back)
                 Screen.BackupImportPicker -> FilePickerScreen(
-                    title = "Restaurar backup ou tema",
+                    title = stringResource(R.string.home_picker_restore),
                     media = container.media,
                     extensions = setOf("zip"),
                     onPicked = ::restoreBackup,
@@ -206,13 +211,13 @@ class MainActivity : ComponentActivity(), HomeActions {
                 is Screen.CategoryApps -> CategoryAppsScreen(screen.categoryId, cfg, appList, container)
                 Screen.Wallpaper -> WallpaperSettingsScreen(cfg, container, ::navigate, ::nextWallpaperPhoto)
                 Screen.WallpaperImagePicker -> FilePickerScreen(
-                    title = "Escolher foto",
+                    title = stringResource(R.string.home_picker_photo),
                     media = container.media,
                     extensions = MediaStorage.IMAGE_EXTENSIONS,
                     onPicked = ::useWallpaperImage,
                 )
                 Screen.WallpaperFolderPicker -> FilePickerScreen(
-                    title = "Pasta do slideshow",
+                    title = stringResource(R.string.home_picker_slideshow_folder),
                     media = container.media,
                     extensions = MediaStorage.IMAGE_EXTENSIONS,
                     onPicked = ::useWallpaperFolder,
@@ -221,7 +226,7 @@ class MainActivity : ComponentActivity(), HomeActions {
                 Screen.Cards -> CardSettingsScreen(cfg, appList, container)
                 is Screen.CardEditor -> CardEditorScreen(screen.appKey, cfg, appList, container, ::navigate)
                 is Screen.CardImagePicker -> FilePickerScreen(
-                    title = "Imagem do card",
+                    title = stringResource(R.string.home_picker_card_image),
                     media = container.media,
                     extensions = MediaStorage.IMAGE_EXTENSIONS,
                     onPicked = { file -> useCardImage(screen.appKey, file) },
@@ -236,7 +241,7 @@ class MainActivity : ComponentActivity(), HomeActions {
                 is Screen.FontPicker -> FontPickerScreen(screen.element, cfg, container, ::navigate, onDone = ::back)
                 Screen.FontManager -> FontManagerScreen(container, ::navigate)
                 Screen.FontImportPicker -> FilePickerScreen(
-                    title = "Importar fonte",
+                    title = stringResource(R.string.home_picker_font),
                     media = container.media,
                     extensions = FontLibrary.EXTENSIONS,
                     onPicked = ::importFont,
@@ -255,7 +260,7 @@ class MainActivity : ComponentActivity(), HomeActions {
                     },
                     openHomeSettings = {
                         if (!startSafely(Intent(Settings.ACTION_HOME_SETTINGS), quiet = true)) {
-                            toast("Esta TV não permite trocar a tela inicial pelo menu. Use o serviço de acessibilidade.")
+                            toast(getString(R.string.home_toast_home_settings_unsupported))
                         }
                     },
                 )
@@ -266,14 +271,14 @@ class MainActivity : ComponentActivity(), HomeActions {
             pinRequest?.let { request ->
                 PinDialog(
                     title = request.title,
-                    subtitle = "Digite o PIN",
+                    subtitle = stringResource(R.string.home_pin_enter),
                     onEntered = { pin ->
                         if (Pin.matches(cfg.parental, pin)) {
                             pinRequest = null
                             request.onSuccess()
                             null
                         } else {
-                            "PIN incorreto"
+                            getString(R.string.home_pin_wrong)
                         }
                     },
                     onDismiss = { if (pinRequest === request) pinRequest = null },
@@ -304,7 +309,7 @@ class MainActivity : ComponentActivity(), HomeActions {
                 }
                 withContext(Dispatchers.Main) { back() }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) { toast("Não foi possível usar a imagem: ${e.message}") }
+                withContext(Dispatchers.Main) { toast(getString(R.string.home_toast_image_failed, e.message)) }
             }
         }
     }
@@ -317,7 +322,7 @@ class MainActivity : ComponentActivity(), HomeActions {
                 container.setCardImage(appKey, copy.absolutePath)
                 withContext(Dispatchers.Main) { back() }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) { toast("Não foi possível usar a imagem: ${e.message}") }
+                withContext(Dispatchers.Main) { toast(getString(R.string.home_toast_image_failed, e.message)) }
             }
         }
     }
@@ -327,11 +332,11 @@ class MainActivity : ComponentActivity(), HomeActions {
             try {
                 val kind = withContext(Dispatchers.IO) { container.restore(file) }
                 withContext(Dispatchers.Main) {
-                    toast(if (kind == BackupManager.Kind.THEME) "Tema aplicado" else "Backup restaurado")
+                    toast(getString(if (kind == BackupManager.Kind.THEME) R.string.home_toast_theme_applied else R.string.home_toast_backup_restored))
                     back()
                 }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) { toast("Não foi possível restaurar: ${e.message}") }
+                withContext(Dispatchers.Main) { toast(getString(R.string.home_toast_restore_failed, e.message)) }
             }
         }
     }
@@ -342,11 +347,11 @@ class MainActivity : ComponentActivity(), HomeActions {
             try {
                 val font = withContext(Dispatchers.IO) { container.fonts.import(file) }
                 withContext(Dispatchers.Main) {
-                    toast("Fonte \"${font.name}\" importada")
+                    toast(getString(R.string.home_toast_font_imported, font.name))
                     back()
                 }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) { toast("Não foi possível importar a fonte: ${e.message}") }
+                withContext(Dispatchers.Main) { toast(getString(R.string.home_toast_font_import_failed, e.message)) }
             }
         }
     }
@@ -409,10 +414,10 @@ class MainActivity : ComponentActivity(), HomeActions {
         startActivity(intent)
         true
     } catch (e: ActivityNotFoundException) {
-        if (!quiet) toast("Não foi possível abrir")
+        if (!quiet) toast(getString(R.string.home_toast_open_failed))
         false
     } catch (e: SecurityException) {
-        if (!quiet) toast("Sem permissão para abrir")
+        if (!quiet) toast(getString(R.string.home_toast_no_permission))
         false
     }
 

@@ -30,12 +30,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.italobnunes.heimdall.R
 import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.delay
 
@@ -148,7 +150,7 @@ fun PinDialog(
             }
             Spacer(Modifier.height(8.dp))
             val message = when {
-                lockMs > 0 -> "Muitas tentativas. Aguarde ${(lockMs + 999) / 1000} s"
+                lockMs > 0 -> stringResource(R.string.settings_pin_too_many_attempts, (lockMs + 999) / 1000)
                 else -> error
             }
             Text(

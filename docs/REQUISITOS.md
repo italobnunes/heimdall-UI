@@ -243,6 +243,15 @@ RF-77 (idiomas) foi para a Fase 6, junto com a tradução.
 - Otimizações para o Mi Stick, tradução e chave de assinatura de release.
 - README com instruções de instalação e um changelog.
 
+**Concluída** (v1.0.0). Testada no emulador Android TV 9.
+- RF-77: inglês (padrão, em `values/`) e português (`values-pt/`), um `strings_<área>.xml` por área. Segue o idioma da
+  TV, com opção em Ajustes › Idioma (guardada em SharedPreferences, aplicada em `attachBaseContext`; trocar reinicia o
+  app). Os enums da configuração não têm mais texto; os rótulos ficam em `ui/Labels.kt`.
+- Migração v3: nomes padrão das categorias viram "" e são exibidos traduzidos; nomes escolhidos pelo usuário ficam.
+- Chave de release própria, fora do repositório (`~/.heimdall/keystore.properties`). Quem tem a v0.x precisa
+  desinstalar antes (backup → desinstalar → instalar → restaurar).
+- **Falta:** medir desempenho no Mi Stick e na TCL de verdade (RNF-01 a RNF-03) e testar as entradas HDMI na TCL.
+
 ---
 
 ## 6. Riscos conhecidos

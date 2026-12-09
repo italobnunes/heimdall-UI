@@ -31,8 +31,8 @@ data class LauncherConfig(
     val parental: ParentalConfig = ParentalConfig(),
 ) {
     companion object {
-        /** 2: categoria "Entradas". */
-        const val CURRENT_VERSION = 2
+        /** 2: categoria "Entradas". 3: nomes padrão das categorias traduzidos (nome vazio). */
+        const val CURRENT_VERSION = 3
     }
 }
 
@@ -88,39 +88,45 @@ data class Category(
     companion object {
         const val FAVORITES_ID = "favorites"
 
+        /** Nome vazio = nome padrão no idioma da TV (ver displayName no app). */
         fun defaults() = listOf(
-            Category(FAVORITES_ID, "Favoritos", CategoryType.CUSTOM),
-            Category("recent", "Recentes", CategoryType.RECENT),
-            Category("tv", "Apps de TV", CategoryType.TV_APPS),
+            Category(FAVORITES_ID, "", CategoryType.CUSTOM),
+            Category("recent", "", CategoryType.RECENT),
+            Category("tv", "", CategoryType.TV_APPS),
             // Só aparece em TVs com entradas (HDMI/AV); some sozinha no Mi Stick.
-            Category("inputs", "Entradas", CategoryType.INPUTS),
-            Category("all", "Todos os apps", CategoryType.ALL_APPS),
+            Category("inputs", "", CategoryType.INPUTS),
+            Category("all", "", CategoryType.ALL_APPS),
+        )
+
+        /** Nomes padrão das versões anteriores (em português), trocados por "" na migração v3. */
+        val LEGACY_DEFAULT_NAMES = setOf(
+            "Favoritos", "Recentes", "Mais usados", "Apps de TV", "Todos os apps", "Entradas", "Entradas (HDMI/AV)",
         )
     }
 }
 
 @Serializable
-enum class CategoryType(val label: String) {
-    CUSTOM("Personalizada"),
-    RECENT("Recentes"),
-    MOST_USED("Mais usados"),
-    TV_APPS("Apps de TV"),
-    ALL_APPS("Todos os apps"),
-    INPUTS("Entradas (HDMI/AV)"),
+enum class CategoryType {
+    CUSTOM,
+    RECENT,
+    MOST_USED,
+    TV_APPS,
+    ALL_APPS,
+    INPUTS,
 }
 
 @Serializable
-enum class CategorySort(val label: String) {
+enum class CategorySort {
     /** Manual nas personalizadas; a ordem natural nas automáticas. */
-    DEFAULT("Padrão"),
-    NAME("A–Z"),
-    RECENT("Último uso"),
-    MOST_USED("Mais usados"),
-    RANDOM("Aleatória"),
+    DEFAULT,
+    NAME,
+    RECENT,
+    MOST_USED,
+    RANDOM,
 }
 
 @Serializable
-enum class CategoryLayout(val label: String) { ROW("Fileira"), GRID("Grade") }
+enum class CategoryLayout { ROW, GRID }
 
 @Serializable
 data class AppUsage(val launchCount: Int = 0, val lastLaunched: Long = 0)
@@ -147,21 +153,21 @@ data class WallpaperConfig(
 )
 
 @Serializable
-enum class WallpaperType(val label: String) {
-    COLOR("Cor sólida"),
-    GRADIENT("Degradê"),
-    IMAGE("Foto fixa"),
-    SLIDESHOW("Slideshow de fotos"),
+enum class WallpaperType {
+    COLOR,
+    GRADIENT,
+    IMAGE,
+    SLIDESHOW,
 }
 
 @Serializable
-enum class SlideshowOrder(val label: String) { SHUFFLE("Aleatória"), NAME("Por nome") }
+enum class SlideshowOrder { SHUFFLE, NAME }
 
 @Serializable
-enum class WallpaperTransition(val label: String) { FADE("Suave"), NONE("Nenhuma") }
+enum class WallpaperTransition { FADE, NONE }
 
 @Serializable
-enum class WallpaperScale(val label: String) { CROP("Preencher"), FIT("Ajustar"), STRETCH("Esticar") }
+enum class WallpaperScale { CROP, FIT, STRETCH }
 
 @Serializable
 data class CardStyle(
@@ -185,17 +191,17 @@ data class CardStyle(
 )
 
 @Serializable
-enum class CardShape(val label: String) { BANNER("Banner 16:9"), ICON("Ícone quadrado") }
+enum class CardShape { BANNER, ICON }
 
 @Serializable
-enum class IconInBanner(val label: String) {
-    ICON_AND_NAME("Ícone e nome"),
-    CENTER("Ícone centralizado"),
-    FILL("Cortar para preencher"),
+enum class IconInBanner {
+    ICON_AND_NAME,
+    CENTER,
+    FILL,
 }
 
 @Serializable
-enum class CardBackground(val label: String) { DEFAULT("Padrão"), DYNAMIC("Cor do ícone") }
+enum class CardBackground { DEFAULT, DYNAMIC }
 
 /** Personalização de um card. Campos nulos usam o estilo global. */
 @Serializable
@@ -214,10 +220,10 @@ data class CardOverride(
 data class PackIcon(val pack: String, val drawable: String)
 
 @Serializable
-enum class CardSize(val label: String) { SMALL("Pequeno"), MEDIUM("Médio"), LARGE("Grande") }
+enum class CardSize { SMALL, MEDIUM, LARGE }
 
 @Serializable
-enum class LabelMode(val label: String) { ALWAYS("Sempre"), FOCUSED("Só no foco"), NEVER("Nunca") }
+enum class LabelMode { ALWAYS, FOCUSED, NEVER }
 
 @Serializable
 data class ClockConfig(
@@ -226,7 +232,7 @@ data class ClockConfig(
 )
 
 @Serializable
-enum class ClockFormat(val label: String) { SYSTEM("Padrão do sistema"), H24("24 horas"), H12("12 horas") }
+enum class ClockFormat { SYSTEM, H24, H12 }
 
 @Serializable
 data class HomeKeyConfig(

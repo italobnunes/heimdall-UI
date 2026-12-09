@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="homekey_service_label">Heimdall UI – botão Home</string>
+    <string name="homekey_service_description">Permite que o Heimdall UI abra quando você aperta o botão Home do controle. O serviço apenas observa a tecla Home e qual app está em primeiro plano; ele não lê o conteúdo das telas nem o que você digita.</string>
+
+    <string name="common_yes">Sim</string>
+    <string name="common_no">Não</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_none">Nenhum</string>
+    <string name="common_off">Desligado</string>
+    <string name="common_on">Ligado</string>
+    <plurals name="common_apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+
+    <string name="language_title">Idioma</string>
+    <string name="language_system">Padrão do sistema</string>
+
+    <string name="category_favorites">Favoritos</string>
+    <string name="category_type_custom">Personalizada</string>
+    <string name="category_type_recent">Recentes</string>
+    <string name="category_type_most_used">Mais usados</string>
+    <string name="category_type_tv_apps">Apps de TV</string>
+    <string name="category_type_all_apps">Todos os apps</string>
+    <string name="category_type_inputs">Entradas</string>
+
+    <string name="sort_default">Padrão</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_recent">Último uso</string>
+    <string name="sort_most_used">Mais usados</string>
+    <string name="sort_random">Aleatória</string>
+
+    <string name="layout_row">Fileira</string>
+    <string name="layout_grid">Grade</string>
+
+    <string name="wallpaper_type_color">Cor sólida</string>
+    <string name="wallpaper_type_gradient">Degradê</string>
+    <string name="wallpaper_type_image">Foto fixa</string>
+    <string name="wallpaper_type_slideshow">Slideshow de fotos</string>
+    <string name="slideshow_order_shuffle">Aleatória</string>
+    <string name="slideshow_order_name">Por nome</string>
+    <string name="transition_fade">Suave</string>
+    <string name="transition_none">Nenhuma</string>
+    <string name="scale_crop">Preencher</string>
+    <string name="scale_fit">Ajustar</string>
+    <string name="scale_stretch">Esticar</string>
+
+    <string name="card_shape_banner">Banner 16:9</string>
+    <string name="card_shape_icon">Ícone quadrado</string>
+    <string name="icon_in_banner_icon_and_name">Ícone e nome</string>
+    <string name="icon_in_banner_center">Ícone centralizado</string>
+    <string name="icon_in_banner_fill">Cortar para preencher</string>
+    <string name="card_background_default">Padrão</string>
+    <string name="card_background_dynamic">Cor do ícone</string>
+    <string name="card_size_small">Pequeno</string>
+    <string name="card_size_medium">Médio</string>
+    <string name="card_size_large">Grande</string>
+    <string name="label_mode_always">Sempre</string>
+    <string name="label_mode_focused">Só no foco</string>
+    <string name="label_mode_never">Nunca</string>
+
+    <string name="clock_format_system">Padrão do sistema</string>
+    <string name="clock_format_24h">24 horas</string>
+    <string name="clock_format_12h">12 horas</string>
+    <string name="text_element_clock">Relógio</string>
+    <string name="text_element_date">Data</string>
+    <string name="text_element_category_title">Títulos das categorias</string>
+    <string name="text_element_card_label">Nomes dos apps</string>
+    <string name="font_weight_default">Padrão</string>
+    <string name="font_weight_light">Fino</string>
+    <string name="font_weight_normal">Normal</string>
+    <string name="font_weight_medium">Médio</string>
+    <string name="font_weight_bold">Negrito</string>
+    <string name="font_weight_black">Extra-negrito</string>
+    <string name="shadow_none">Nenhuma</string>
+    <string name="shadow_soft">Suave</string>
+    <string name="shadow_strong">Forte</string>
+</resources>

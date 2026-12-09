@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import io.github.italobnunes.heimdall.AppContainer
+import io.github.italobnunes.heimdall.R
 import io.github.italobnunes.heimdall.Screen
 import io.github.italobnunes.heimdall.core.model.LauncherConfig
 import io.github.italobnunes.heimdall.core.model.SlideshowOrder
@@ -20,6 +22,7 @@ import io.github.italobnunes.heimdall.ui.SettingHeader
 import io.github.italobnunes.heimdall.ui.SettingItem
 import io.github.italobnunes.heimdall.ui.SettingNote
 import io.github.italobnunes.heimdall.ui.SettingsPage
+import io.github.italobnunes.heimdall.ui.label
 import java.io.File
 import kotlin.math.abs
 
@@ -27,7 +30,11 @@ private val DIM_STEPS = listOf(0f, 0.2f, 0.35f, 0.5f, 0.7f)
 private val SATURATION_STEPS = listOf(1f, 0.7f, 0.4f, 0f)
 private val INTERVALS = listOf(30, 60, 300, 900, 1800, 3600)
 
-private fun intervalLabel(sec: Int) = if (sec < 60) "$sec s" else if (sec < 3600) "${sec / 60} min" else "${sec / 3600} h"
+@Composable
+private fun intervalLabel(sec: Int) =
+    if (sec < 60) stringResource(R.string.visual_interval_seconds, sec)
+    else if (sec < 3600) stringResource(R.string.visual_interval_minutes, sec / 60)
+    else stringResource(R.string.visual_interval_hours, sec / 3600)
 
 private fun closest(steps: List<Float>, value: Float) = steps.minBy { abs(it - value) }
 
@@ -45,88 +52,88 @@ fun WallpaperSettingsScreen(
     fun edit(transform: (WallpaperConfig) -> WallpaperConfig) =
         container.edit { update { it.copy(wallpaper = transform(it.wallpaper)) } }
 
-    SettingsPage("Wallpaper", "Atual: ${wp.type.label}") {
-        item { SettingHeader("Tipo de fundo") }
+    SettingsPage(stringResource(R.string.visual_wallpaper_title), stringResource(R.string.visual_wallpaper_current, wp.type.label())) {
+        item { SettingHeader(stringResource(R.string.visual_wallpaper_header_type)) }
         item {
             SettingItem(
-                "Foto fixa…",
+                stringResource(R.string.visual_wallpaper_image),
                 value = if (wp.type == WallpaperType.IMAGE) wp.imagePath?.let { File(it).name.substringAfter("wallpaper_") } else null,
-                description = "Uma foto do armazenamento interno ou de um pendrive",
+                description = stringResource(R.string.visual_wallpaper_image_desc),
                 selected = wp.type == WallpaperType.IMAGE,
             ) { navigate(Screen.WallpaperImagePicker) }
         }
         item {
             SettingItem(
-                "Slideshow de uma pasta…",
+                stringResource(R.string.visual_wallpaper_slideshow),
                 value = if (wp.type == WallpaperType.SLIDESHOW) wp.folderPath?.let { File(it).name } else null,
-                description = "As fotos da pasta se alternam no fundo",
+                description = stringResource(R.string.visual_wallpaper_slideshow_desc),
                 selected = wp.type == WallpaperType.SLIDESHOW,
             ) { navigate(Screen.WallpaperFolderPicker) }
         }
         item {
             SettingItem(
-                "Degradê",
-                value = WallpaperPresets.gradients.getOrNull(wp.gradientIndex)?.first,
+                stringResource(R.string.visual_wallpaper_gradient),
+                value = WallpaperPresets.gradients.getOrNull(wp.gradientIndex)?.first?.let { stringResource(it) },
                 selected = wp.type == WallpaperType.GRADIENT,
             ) { dialog = "gradient" }
         }
         item {
             SettingItem(
-                "Cor sólida",
-                value = WallpaperPresets.colors.firstOrNull { it.second == wp.color }?.first,
+                stringResource(R.string.visual_wallpaper_color),
+                value = WallpaperPresets.colors.firstOrNull { it.second == wp.color }?.first?.let { stringResource(it) },
                 selected = wp.type == WallpaperType.COLOR,
             ) { dialog = "color" }
         }
 
         if (wp.type == WallpaperType.SLIDESHOW) {
-            item { SettingHeader("Slideshow") }
+            item { SettingHeader(stringResource(R.string.visual_wallpaper_header_slideshow)) }
             item {
                 val current = INTERVALS.minBy { abs(it - wp.slideshowIntervalSec) }
-                SettingItem("Trocar a cada", intervalLabel(wp.slideshowIntervalSec)) {
+                SettingItem(stringResource(R.string.visual_wallpaper_interval), intervalLabel(wp.slideshowIntervalSec)) {
                     edit { it.copy(slideshowIntervalSec = INTERVALS.next(current)) }
                 }
             }
-            item { SettingItem("Ordem", wp.slideshowOrder.label) { edit { it.copy(slideshowOrder = SlideshowOrder.entries.next(it.slideshowOrder)) } } }
-            item { SettingItem("Transição", wp.transition.label) { edit { it.copy(transition = WallpaperTransition.entries.next(it.transition)) } } }
-            item { SettingItem("Próxima foto agora", description = "Na tela inicial: botão Play/Pause ou Avançar do controle") { nextPhoto() } }
+            item { SettingItem(stringResource(R.string.visual_wallpaper_order), wp.slideshowOrder.label()) { edit { it.copy(slideshowOrder = SlideshowOrder.entries.next(it.slideshowOrder)) } } }
+            item { SettingItem(stringResource(R.string.visual_wallpaper_transition), wp.transition.label()) { edit { it.copy(transition = WallpaperTransition.entries.next(it.transition)) } } }
+            item { SettingItem(stringResource(R.string.visual_wallpaper_next_photo), description = stringResource(R.string.visual_wallpaper_next_photo_desc)) { nextPhoto() } }
         }
 
-        item { SettingHeader("Aparência") }
+        item { SettingHeader(stringResource(R.string.visual_wallpaper_header_appearance)) }
         if (isPhoto) {
             item {
-                SettingItem("Encaixe da foto", wp.scaleMode.label, "Ajustar mostra a foto inteira, com fundo desfocado") {
+                SettingItem(stringResource(R.string.visual_wallpaper_scale), wp.scaleMode.label(), stringResource(R.string.visual_wallpaper_scale_desc)) {
                     edit { it.copy(scaleMode = WallpaperScale.entries.next(it.scaleMode)) }
                 }
             }
             item {
                 val current = closest(SATURATION_STEPS, wp.saturation)
-                SettingItem("Cores", "${(current * 100).toInt()}%", "0% deixa a foto em preto e branco") {
+                SettingItem(stringResource(R.string.visual_wallpaper_saturation), "${(current * 100).toInt()}%", stringResource(R.string.visual_wallpaper_saturation_desc)) {
                     edit { it.copy(saturation = SATURATION_STEPS.next(current)) }
                 }
             }
-            item { SettingItem("Desfoque", if (wp.blur) "Sim" else "Não", "Fundo suave, que destaca os cards") { edit { it.copy(blur = !it.blur) } } }
+            item { SettingItem(stringResource(R.string.visual_wallpaper_blur), stringResource(if (wp.blur) R.string.common_yes else R.string.common_no), stringResource(R.string.visual_wallpaper_blur_desc)) { edit { it.copy(blur = !it.blur) } } }
         }
         item {
             val current = closest(DIM_STEPS, wp.dim)
-            SettingItem("Escurecimento", "${(current * 100).toInt()}%", "Deixa os cards mais legíveis sobre o fundo") {
+            SettingItem(stringResource(R.string.visual_wallpaper_dim), "${(current * 100).toInt()}%", stringResource(R.string.visual_wallpaper_dim_desc)) {
                 edit { it.copy(dim = DIM_STEPS.next(current)) }
             }
         }
-        if (isPhoto) item { SettingNote("Formatos aceitos: JPG, PNG, WebP e BMP.") }
+        if (isPhoto) item { SettingNote(stringResource(R.string.visual_wallpaper_formats_note)) }
     }
 
     when (dialog) {
         "gradient" -> OptionsDialog(
-            "Escolha um degradê",
+            stringResource(R.string.visual_wallpaper_choose_gradient),
             WallpaperPresets.gradients.mapIndexed { i, (name, _) ->
-                MenuOption(name) { edit { it.copy(type = WallpaperType.GRADIENT, gradientIndex = i) } }
+                MenuOption(stringResource(name)) { edit { it.copy(type = WallpaperType.GRADIENT, gradientIndex = i) } }
             },
             onDismiss = { dialog = null },
         )
         "color" -> OptionsDialog(
-            "Escolha uma cor",
+            stringResource(R.string.visual_wallpaper_choose_color),
             WallpaperPresets.colors.map { (name, color) ->
-                MenuOption(name) { edit { it.copy(type = WallpaperType.COLOR, color = color) } }
+                MenuOption(stringResource(name)) { edit { it.copy(type = WallpaperType.COLOR, color = color) } }
             },
             onDismiss = { dialog = null },
         )

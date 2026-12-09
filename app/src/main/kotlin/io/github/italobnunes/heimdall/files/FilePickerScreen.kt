@@ -15,7 +15,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import io.github.italobnunes.heimdall.R
 import io.github.italobnunes.heimdall.core.data.MediaStorage
 import io.github.italobnunes.heimdall.ui.SettingItem
 import io.github.italobnunes.heimdall.ui.SettingNote
@@ -75,23 +77,23 @@ fun FilePickerScreen(
 
     SettingsPage(
         title = title,
-        subtitle = dir?.absolutePath ?: "Escolha uma unidade",
+        subtitle = dir?.absolutePath ?: stringResource(R.string.visual_files_choose_drive),
         focusKey = listOf(granted, dir, entries == null, roots.size),
     ) {
         if (!granted) {
-            item { SettingNote("O Heimdall precisa de permissão para ler seus arquivos.") }
-            item { SettingItem("Conceder permissão") { requestPermission.launch(permission) } }
+            item { SettingNote(stringResource(R.string.visual_files_permission_note)) }
+            item { SettingItem(stringResource(R.string.visual_files_grant_permission)) { requestPermission.launch(permission) } }
             return@SettingsPage
         }
         val current = dir
         if (current == null) {
-            if (roots.isEmpty()) item { SettingNote("Nenhuma unidade encontrada.") }
+            if (roots.isEmpty()) item { SettingNote(stringResource(R.string.visual_files_no_drives)) }
             items(roots, key = { it.dir.absolutePath }) { root ->
                 SettingItem("💾  ${root.label}", description = root.dir.absolutePath) { dir = root.dir }
             }
         } else {
             item {
-                SettingItem("⬅  Voltar") {
+                SettingItem(stringResource(R.string.visual_files_back)) {
                     dir = if (roots.any { it.dir == current }) null else current.parentFile
                 }
             }
@@ -99,15 +101,16 @@ fun FilePickerScreen(
             if (pickFolder && list != null) {
                 item {
                     SettingItem(
-                        "✔  Usar esta pasta",
-                        value = if (photosHere == 1) "1 foto" else "$photosHere fotos",
-                        description = "Fotos das subpastas também entram no slideshow",
+                        stringResource(R.string.visual_files_use_folder),
+                        // Sem plurals: em pt, "one" também cobre o 0 ("0 foto").
+                        value = if (photosHere == 1) stringResource(R.string.visual_files_one_photo) else stringResource(R.string.visual_files_photos, photosHere),
+                        description = stringResource(R.string.visual_files_use_folder_desc),
                     ) { onPicked(current) }
                 }
             }
             when {
-                list == null -> item { SettingNote("Carregando…") }
-                list.isEmpty() -> item { SettingNote(if (pickFolder) "Nenhuma subpasta aqui." else "Nenhuma pasta ou arquivo compatível aqui.") }
+                list == null -> item { SettingNote(stringResource(R.string.visual_files_loading)) }
+                list.isEmpty() -> item { SettingNote(stringResource(if (pickFolder) R.string.visual_files_no_subfolders else R.string.visual_files_nothing_compatible)) }
                 else -> items(list, key = { it.file.absolutePath }) { e ->
                     if (e.isDir) {
                         SettingItem("📁  ${e.label}") { dir = e.file }

@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -35,6 +36,7 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.italobnunes.heimdall.R
 import kotlinx.coroutines.android.awaitFrame
 
 /** Uma opção de menu. */
@@ -84,7 +86,7 @@ fun OptionsDialog(title: String, options: List<MenuOption>, onDismiss: () -> Uni
 fun ConfirmDialog(title: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     OptionsDialog(
         title = title,
-        options = listOf(MenuOption(confirmLabel, onConfirm), MenuOption("Cancelar") {}),
+        options = listOf(MenuOption(confirmLabel, onConfirm), MenuOption(stringResource(R.string.common_cancel)) {}),
         onDismiss = onDismiss,
     )
 }
@@ -120,8 +122,8 @@ fun TextInputDialog(title: String, initial: String, onConfirm: (String) -> Unit,
             )
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = confirm) { Text("Salvar") }
-                Button(onClick = onDismiss) { Text("Cancelar") }
+                Button(onClick = confirm) { Text(stringResource(R.string.settings_save)) }
+                Button(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         }
     }

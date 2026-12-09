@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="data_storage_internal">Armazenamento interno</string>
+    <string name="data_storage_external">Unidade externa (%1$s)</string>
+</resources>

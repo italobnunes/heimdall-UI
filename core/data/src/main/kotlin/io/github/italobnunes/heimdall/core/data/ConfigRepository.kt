@@ -83,9 +83,16 @@ class ConfigRepository(context: Context, scope: CoroutineScope) {
         var categories = c.categories
         // v1: categoria "Entradas" (HDMI/AV), logo antes de "Todos os apps".
         if (categories.none { it.type == CategoryType.INPUTS }) {
-            val inputs = Category("inputs", "Entradas", CategoryType.INPUTS)
+            val inputs = Category("inputs", "", CategoryType.INPUTS)
             val at = categories.indexOfFirst { it.type == CategoryType.ALL_APPS }
             categories = if (at < 0) categories + inputs else categories.toMutableList().apply { add(at, inputs) }
+        }
+        // v3: nomes padrão em português viram "" (nome traduzido); nomes escolhidos pelo usuário ficam.
+        if (c.version < 3) {
+            categories = categories.map {
+                val builtIn = it.type != CategoryType.CUSTOM || it.id == Category.FAVORITES_ID
+                if (builtIn && it.name in Category.LEGACY_DEFAULT_NAMES) it.copy(name = "") else it
+            }
         }
         return c.copy(version = LauncherConfig.CURRENT_VERSION, categories = categories)
     }
@@ -109,6 +116,7 @@ class ConfigRepository(context: Context, scope: CoroutineScope) {
         c.copy(cardOverrides = if (updated.isEmpty) c.cardOverrides - appKey else c.cardOverrides + (appKey to updated))
     }
 
+    /** [name] vazio numa categoria automática = nome padrão traduzido. */
     suspend fun addCategory(name: String, type: CategoryType = CategoryType.CUSTOM) = update { c ->
         c.copy(categories = c.categories + Category(UUID.randomUUID().toString(), name.trim(), type))
     }

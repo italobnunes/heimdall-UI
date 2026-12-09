@@ -1,6 +1,13 @@
 package io.github.italobnunes.heimdall.settings
 
+import android.app.Activity
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import io.github.italobnunes.heimdall.AppLanguage
+import io.github.italobnunes.heimdall.R
+import io.github.italobnunes.heimdall.ui.MenuOption
+import io.github.italobnunes.heimdall.ui.OptionsDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +25,7 @@ import io.github.italobnunes.heimdall.ui.AppIcon
 import io.github.italobnunes.heimdall.ui.SettingItem
 import io.github.italobnunes.heimdall.ui.SettingNote
 import io.github.italobnunes.heimdall.ui.SettingsPage
+import io.github.italobnunes.heimdall.ui.label
 
 /** Próximo valor de uma lista circular (para itens que alternam opções a cada OK). */
 fun <T> List<T>.next(current: T): T = this[(indexOf(current) + 1).mod(size)]
@@ -33,79 +41,138 @@ fun SettingsMainScreen(
     info: BuildConfigInfo,
     onEditConfig: ((LauncherConfig) -> LauncherConfig) -> Unit,
 ) {
-    SettingsPage("Ajustes", "Heimdall UI ${info.versionName}") {
-        item { SettingItem("Categorias", "${config.categories.size}", "Criar, renomear, ordenar e escolher apps") { navigate(Screen.Categories) } }
-        item { SettingItem("Wallpaper", config.wallpaper.type.label, "Foto, slideshow, cor ou degradê de fundo") { navigate(Screen.Wallpaper) } }
-        item { SettingItem("Cards", config.cards.shape.label, "Formato, pacote de ícones, efeitos de foco") { navigate(Screen.Cards) } }
+    val activity = LocalContext.current as Activity
+    var choosingLanguage by remember { mutableStateOf(false) }
+    SettingsPage(stringResource(R.string.settings_title), "Heimdall UI ${info.versionName}") {
         item {
             SettingItem(
-                "Fontes",
-                if (config.fonts == FontConfig()) "Padrão" else "Personalizadas",
-                "Fonte da interface, estilo do relógio, títulos e nomes, fontes TTF/OTF",
+                stringResource(R.string.settings_categories),
+                "${config.categories.size}",
+                stringResource(R.string.settings_categories_desc),
+            ) { navigate(Screen.Categories) }
+        }
+        item {
+            SettingItem(
+                stringResource(R.string.settings_wallpaper),
+                config.wallpaper.type.label(),
+                stringResource(R.string.settings_wallpaper_desc),
+            ) { navigate(Screen.Wallpaper) }
+        }
+        item {
+            SettingItem(
+                stringResource(R.string.settings_cards),
+                config.cards.shape.label(),
+                stringResource(R.string.settings_cards_desc),
+            ) { navigate(Screen.Cards) }
+        }
+        item {
+            SettingItem(
+                stringResource(R.string.settings_fonts),
+                stringResource(if (config.fonts == FontConfig()) R.string.settings_fonts_default else R.string.settings_fonts_custom),
+                stringResource(R.string.settings_fonts_desc),
             ) { navigate(Screen.Fonts) }
         }
-        item { SettingItem("Relógio", config.clock.format.label) { navigate(Screen.Clock) } }
-        item { SettingItem("Apps ocultos", "${config.hiddenApps.size}") { navigate(Screen.HiddenApps) } }
+        item { SettingItem(stringResource(R.string.settings_clock), config.clock.format.label()) { navigate(Screen.Clock) } }
+        item { SettingItem(stringResource(R.string.settings_hidden_apps), "${config.hiddenApps.size}") { navigate(Screen.HiddenApps) } }
         item {
             SettingItem(
-                "Proteção de tela",
-                if (config.idleDimMinutes == 0) "Desligada" else "Após ${config.idleDimMinutes} min",
-                "Escurece a tela inicial parada, contra marcas na tela (burn-in). Aperte OK para alternar",
+                stringResource(R.string.settings_screen_protection),
+                if (config.idleDimMinutes == 0) {
+                    stringResource(R.string.settings_screen_protection_off)
+                } else {
+                    stringResource(R.string.settings_screen_protection_after, config.idleDimMinutes)
+                },
+                stringResource(R.string.settings_screen_protection_desc),
             ) {
                 onEditConfig { it.copy(idleDimMinutes = IDLE_STEPS.next(IDLE_STEPS.minBy { s -> kotlin.math.abs(s - it.idleDimMinutes) })) }
             }
         }
-        item { SettingItem("Backup e temas", description = "Salvar, restaurar e compartilhar a configuração") { navigate(Screen.Backup) } }
         item {
             SettingItem(
-                "Controle parental",
-                if (config.parental.hasPin) "Ativo" else "Desligado",
-                "PIN para abrir apps escolhidos e os ajustes",
+                stringResource(R.string.settings_backup),
+                description = stringResource(R.string.settings_backup_desc),
+            ) { navigate(Screen.Backup) }
+        }
+        item {
+            SettingItem(
+                stringResource(R.string.settings_parental),
+                stringResource(if (config.parental.hasPin) R.string.settings_active else R.string.common_off),
+                stringResource(R.string.settings_parental_desc),
             ) { navigate(Screen.Parental) }
         }
         item {
             SettingItem(
-                "Botão Home",
-                if (homeButtonActive) "Ativo" else "Inativo",
-                "Fazer o Heimdall abrir ao apertar Home",
+                stringResource(R.string.settings_home_button),
+                stringResource(if (homeButtonActive) R.string.settings_active else R.string.settings_inactive),
+                stringResource(R.string.settings_home_button_desc),
             ) { navigate(Screen.HomeButton) }
         }
-        item { SettingItem("Configurações da TV", description = "Abre os ajustes do sistema") { openSystemSettings() } }
+        item {
+            SettingItem(stringResource(R.string.language_title), languageName(AppLanguage.get(activity))) { choosingLanguage = true }
+        }
+        item {
+            SettingItem(
+                stringResource(R.string.settings_tv_settings),
+                description = stringResource(R.string.settings_tv_settings_desc),
+            ) { openSystemSettings() }
+        }
     }
+
+    if (choosingLanguage) {
+        val names = AppLanguage.CHOICES.map { languageName(it) }
+        OptionsDialog(
+            title = stringResource(R.string.language_title),
+            options = AppLanguage.CHOICES.mapIndexed { i, tag -> MenuOption(names[i]) { AppLanguage.set(activity, tag) } },
+            onDismiss = { choosingLanguage = false },
+        )
+    }
+}
+
+@Composable
+private fun languageName(tag: String): String = when (tag) {
+    "pt" -> stringResource(R.string.language_pt)
+    "en" -> stringResource(R.string.language_en)
+    else -> stringResource(R.string.language_system)
 }
 
 @Composable
 fun ClockSettingsScreen(config: LauncherConfig, container: AppContainer, navigate: (Screen) -> Unit) {
     val clock = config.clock
-    SettingsPage("Relógio") {
+    SettingsPage(stringResource(R.string.settings_clock)) {
         item {
-            SettingItem("Formato da hora", clock.format.label) {
+            SettingItem(stringResource(R.string.settings_clock_format), clock.format.label()) {
                 container.edit { update { it.copy(clock = it.clock.copy(format = ClockFormat.entries.next(it.clock.format))) } }
             }
         }
         item {
-            SettingItem("Mostrar data", if (clock.showDate) "Sim" else "Não") {
+            SettingItem(
+                stringResource(R.string.settings_clock_show_date),
+                stringResource(if (clock.showDate) R.string.common_yes else R.string.common_no),
+            ) {
                 container.edit { update { it.copy(clock = it.clock.copy(showDate = !it.clock.showDate)) } }
             }
         }
         item {
-            SettingItem("Fonte, cor e sombra da hora", description = "Também em Ajustes › Fontes") {
+            SettingItem(
+                stringResource(R.string.settings_clock_time_font),
+                description = stringResource(R.string.settings_clock_time_font_desc),
+            ) {
                 navigate(Screen.FontElementEditor(TextElement.CLOCK))
             }
         }
-        item { SettingItem("Fonte, cor e sombra da data") { navigate(Screen.FontElementEditor(TextElement.DATE)) } }
+        item { SettingItem(stringResource(R.string.settings_clock_date_font)) { navigate(Screen.FontElementEditor(TextElement.DATE)) } }
     }
 }
 
 @Composable
 fun HiddenAppsScreen(config: LauncherConfig, apps: List<AppEntry>, container: AppContainer) {
     val hidden = apps.filter { it.key in config.hiddenApps }
-    SettingsPage("Apps ocultos", "Aperte OK em um app para voltar a mostrá-lo") {
+    SettingsPage(stringResource(R.string.settings_hidden_apps), stringResource(R.string.settings_hidden_apps_subtitle)) {
         if (hidden.isEmpty()) {
-            item { SettingNote("Nenhum app oculto. Para ocultar, segure OK sobre um app na tela inicial.") }
+            item { SettingNote(stringResource(R.string.settings_hidden_apps_empty)) }
         }
         items(hidden, key = { it.key }) { app ->
-            SettingItem(app.label, "Mostrar", leading = { AppIcon(app, container.visuals) }) {
+            SettingItem(app.label, stringResource(R.string.settings_hidden_apps_show), leading = { AppIcon(app, container.visuals) }) {
                 container.edit { setHidden(app.key, false) }
             }
         }

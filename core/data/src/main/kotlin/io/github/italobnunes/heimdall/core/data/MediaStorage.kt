@@ -16,11 +16,11 @@ class MediaStorage(private val context: Context) {
     fun roots(): List<Root> {
         val roots = mutableListOf<Root>()
         val primary = Environment.getExternalStorageDirectory()
-        if (primary.canRead()) roots += Root("Armazenamento interno", primary)
+        if (primary.canRead()) roots += Root(context.getString(R.string.data_storage_internal), primary)
         File("/storage").listFiles()
             ?.filter { it.isDirectory && it.name !in setOf("emulated", "self") && it.canRead() }
             ?.sortedBy { it.name }
-            ?.forEach { roots += Root("Unidade externa (${it.name})", it) }
+            ?.forEach { roots += Root(context.getString(R.string.data_storage_external, it.name), it) }
         return roots
     }
 

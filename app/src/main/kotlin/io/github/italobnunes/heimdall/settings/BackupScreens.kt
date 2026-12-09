@@ -15,8 +15,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import io.github.italobnunes.heimdall.AppContainer
+import io.github.italobnunes.heimdall.R
 import io.github.italobnunes.heimdall.Screen
 import io.github.italobnunes.heimdall.backup.BackupManager
 import io.github.italobnunes.heimdall.core.model.LauncherConfig
@@ -48,34 +50,41 @@ fun BackupScreen(config: LauncherConfig, container: AppContainer, navigate: (Scr
     val canWrite = rememberWritePermission()
     val backup = config.backup
 
-    SettingsPage("Backup e temas", "Arquivos .zip com configuração, imagens e fontes") {
+    SettingsPage(stringResource(R.string.fonts_backup_title), stringResource(R.string.fonts_backup_subtitle)) {
         item {
-            SettingItem("Fazer backup agora…", description = "Categorias, apps ocultos, nomes, cards, wallpaper, fontes e ajustes") {
+            SettingItem(stringResource(R.string.fonts_backup_now), description = stringResource(R.string.fonts_backup_now_desc)) {
                 navigate(Screen.BackupExport(themeOnly = false))
             }
         }
         item {
-            SettingItem("Exportar tema…", description = "Só a aparência: wallpaper, estilo dos cards, fontes e relógio") {
+            SettingItem(stringResource(R.string.fonts_backup_export_theme), description = stringResource(R.string.fonts_backup_export_theme_desc)) {
                 navigate(Screen.BackupExport(themeOnly = true))
             }
         }
         item {
-            SettingItem("Restaurar backup ou tema…", description = "Escolha um arquivo .zip da TV ou de um pendrive") {
+            SettingItem(stringResource(R.string.fonts_backup_restore), description = stringResource(R.string.fonts_backup_restore_desc)) {
                 navigate(Screen.BackupImportPicker)
             }
         }
         item {
-            val last = if (backup.lastAuto > 0) "Último: ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(backup.lastAuto))}" else null
+            val last = if (backup.lastAuto > 0) {
+                stringResource(
+                    R.string.fonts_backup_last,
+                    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(backup.lastAuto)),
+                )
+            } else {
+                null
+            }
             SettingItem(
-                "Backup automático diário",
-                if (backup.auto) "Sim" else "Não",
-                listOfNotNull("Salva ${BackupManager.AUTO_NAME} na pasta Heimdall da memória da TV", last).joinToString(" · "),
+                stringResource(R.string.fonts_backup_auto),
+                stringResource(if (backup.auto) R.string.common_yes else R.string.common_no),
+                listOfNotNull(stringResource(R.string.fonts_backup_auto_desc, BackupManager.AUTO_NAME), last).joinToString(" · "),
             ) {
                 container.edit { update { it.copy(backup = it.backup.copy(auto = !it.backup.auto)) } }
             }
         }
-        if (!canWrite) item { SettingNote("Sem permissão para gravar na memória da TV: só os pendrives estarão disponíveis.") }
-        item { SettingNote("Restaurar um backup substitui a configuração atual. Um tema muda só a aparência.") }
+        if (!canWrite) item { SettingNote(stringResource(R.string.fonts_backup_no_permission)) }
+        item { SettingNote(stringResource(R.string.fonts_backup_restore_note)) }
     }
 }
 
@@ -88,8 +97,11 @@ fun BackupExportScreen(themeOnly: Boolean, config: LauncherConfig, container: Ap
     var busy by remember { mutableStateOf(false) }
     val kind = if (themeOnly) BackupManager.Kind.THEME else BackupManager.Kind.BACKUP
 
-    SettingsPage(if (themeOnly) "Exportar tema" else "Fazer backup", "Onde salvar o arquivo?") {
-        if (destinations.isEmpty()) item { SettingNote("Nenhum local disponível. Conecte um pendrive ou conceda a permissão de armazenamento.") }
+    SettingsPage(
+        stringResource(if (themeOnly) R.string.fonts_backup_export_title_theme else R.string.fonts_backup_export_title_backup),
+        stringResource(R.string.fonts_backup_where),
+    ) {
+        if (destinations.isEmpty()) item { SettingNote(stringResource(R.string.fonts_backup_no_destination)) }
         items(destinations, key = { it.dir.absolutePath }) { dest ->
             SettingItem(dest.label, description = dest.dir.absolutePath) {
                 if (busy) return@SettingItem
@@ -98,14 +110,14 @@ fun BackupExportScreen(themeOnly: Boolean, config: LauncherConfig, container: Ap
                     val result = withContext(Dispatchers.IO) { runCatching { container.backup.export(config, dest.dir, kind) } }
                     busy = false
                     result.onSuccess {
-                        Toast.makeText(context, "Salvo: ${it.absolutePath}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.fonts_backup_saved, it.absolutePath), Toast.LENGTH_LONG).show()
                         back()
                     }.onFailure {
-                        Toast.makeText(context, "Não foi possível salvar: ${it.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.fonts_backup_save_failed, it.message), Toast.LENGTH_LONG).show()
                     }
                 }
             }
         }
-        if (busy) item { SettingNote("Salvando…") }
+        if (busy) item { SettingNote(stringResource(R.string.fonts_backup_saving)) }
     }
 }
