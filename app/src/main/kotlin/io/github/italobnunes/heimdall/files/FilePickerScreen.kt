@@ -38,6 +38,8 @@ fun FilePickerScreen(
     onPicked: (File) -> Unit,
     /** Modo pasta: mostra só pastas e a opção "Usar esta pasta"; [onPicked] recebe a pasta. */
     pickFolder: Boolean = false,
+    /** Ícone mostrado ao lado de cada arquivo. */
+    fileIcon: String = "🖼",
 ) {
     val context = LocalContext.current
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -77,7 +79,7 @@ fun FilePickerScreen(
         focusKey = listOf(granted, dir, entries == null, roots.size),
     ) {
         if (!granted) {
-            item { SettingNote("O Heimdall precisa de permissão para ler suas imagens.") }
+            item { SettingNote("O Heimdall precisa de permissão para ler seus arquivos.") }
             item { SettingItem("Conceder permissão") { requestPermission.launch(permission) } }
             return@SettingsPage
         }
@@ -105,12 +107,12 @@ fun FilePickerScreen(
             }
             when {
                 list == null -> item { SettingNote("Carregando…") }
-                list.isEmpty() -> item { SettingNote(if (pickFolder) "Nenhuma subpasta aqui." else "Nenhuma pasta ou foto aqui.") }
+                list.isEmpty() -> item { SettingNote(if (pickFolder) "Nenhuma subpasta aqui." else "Nenhuma pasta ou arquivo compatível aqui.") }
                 else -> items(list, key = { it.file.absolutePath }) { e ->
                     if (e.isDir) {
                         SettingItem("📁  ${e.label}") { dir = e.file }
                     } else {
-                        SettingItem("🖼  ${e.label}", value = "${e.file.length() / 1024} KB") { onPicked(e.file) }
+                        SettingItem("$fileIcon  ${e.label}", value = "${(e.file.length() + 1023) / 1024} KB") { onPicked(e.file) }
                     }
                 }
             }

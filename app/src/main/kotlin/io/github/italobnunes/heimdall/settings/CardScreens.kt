@@ -169,7 +169,7 @@ fun CardSettingsScreen(config: LauncherConfig, apps: List<AppEntry>, container: 
 }
 
 /** Alguns apps (de preferência os favoritos) para a pré-visualização. */
-private fun previewApps(config: LauncherConfig, apps: List<AppEntry>): List<AppEntry> {
+internal fun previewApps(config: LauncherConfig, apps: List<AppEntry>): List<AppEntry> {
     val visible = visibleApps(config, apps)
     val favorites = config.categories.find { it.id == Category.FAVORITES_ID }?.appKeys.orEmpty()
         .mapNotNull { key -> visible.find { it.key == key } }

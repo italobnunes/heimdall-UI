@@ -17,8 +17,12 @@ import io.github.italobnunes.heimdall.core.model.LauncherConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import io.github.italobnunes.heimdall.fonts.FontLibrary
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -50,9 +54,17 @@ class AppContainer(context: Context) {
     val appRepository = AppRepository(context)
     val visuals = AppVisuals(context, IconPacks(context))
     val media = MediaStorage(context)
+    val fonts = FontLibrary(context)
 
     val config: StateFlow<LauncherConfig?> =
         configRepository.config.stateIn(scope, SharingStarted.Eagerly, null)
+
+    init {
+        // Carrega as fontes em uso assim que a configuração é lida, antes da primeira tela.
+        scope.launch(Dispatchers.IO) {
+            config.filterNotNull().map { it.fonts.fontIds() }.distinctUntilChanged().collect { fonts.preload(it) }
+        }
+    }
 
     val apps: StateFlow<List<AppEntry>?> = appRepository.apps
         .onEach { list ->

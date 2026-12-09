@@ -202,9 +202,13 @@ Requisitos: RF-50 (misto), RF-51 a RF-56 e RF-58 (cor de fundo dinâmica; tingir
 - Navegador de ícones, editor de card com pré-visualização e efeitos de foco.
 
 ### Fase 4: Fontes avançadas
-Requisitos: RF-60 a RF-65.
-- Gerenciador de fontes (importar, listar, excluir).
-- Tipografia dinâmica no tema do Compose, com estilo por elemento.
+Requisitos: RF-60, RF-61 (por USB ou armazenamento; o servidor web fica com o RF-41), RF-63 a RF-65.
+**Status: concluída** (v0.4.0). Testada no emulador Android TV 9.
+- Gerenciador de fontes (importar, listar, excluir), com validação do arquivo.
+- Tipografia dinâmica no tema do Compose, com estilo por elemento (relógio, data, títulos e nomes dos apps).
+- RF-62 (baixar do Google Fonts) **adiado**: exigiria a permissão de internet (RNF-08). Por enquanto, as fontes
+  são baixadas no computador e copiadas para a TV.
+- Limitação: no Android 13+ o seletor de arquivos só enxerga imagens (permissão de mídia); nas TVs-alvo (Android 9) lê tudo.
 
 ### Fase 5: Paridade restante
 Requisitos: RF-05, RF-06, RF-09, RF-23, RF-24, RF-70 a RF-77.

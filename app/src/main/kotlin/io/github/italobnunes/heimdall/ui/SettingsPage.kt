@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ListItem
@@ -93,12 +94,14 @@ fun SettingItem(
     description: String? = null,
     selected: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
+    /** Desenha o título nesta fonte (lista de fontes). */
+    titleFont: FontFamily? = null,
     onClick: () -> Unit,
 ) {
     ListItem(
         selected = selected,
         onClick = onClick,
-        headlineContent = { Text(title) },
+        headlineContent = { Text(title, fontFamily = titleFont) },
         supportingContent = description?.let { { Text(it) } },
         trailingContent = value?.let { { Text(it, style = MaterialTheme.typography.labelLarge) } },
         leadingContent = leading?.let { content -> { content() } },

@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.italobnunes.heimdall"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.0"
     }
 
     buildTypes {
@@ -23,8 +23,8 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            // Provisório: assinado com a chave de debug para testar o desempenho real nas TVs.
-            // Trocar por uma chave própria antes de distribuir (Fase 6).
+            // ProvisÃ³rio: assinado com a chave de debug para testar o desempenho real nas TVs.
+            // Trocar por uma chave prÃ³pria antes de distribuir (Fase 6).
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true

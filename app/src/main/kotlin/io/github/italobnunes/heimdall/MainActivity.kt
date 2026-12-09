@@ -24,9 +24,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.italobnunes.heimdall.core.data.MediaStorage
 import io.github.italobnunes.heimdall.core.model.AppEntry
+import io.github.italobnunes.heimdall.core.model.FontConfig
 import io.github.italobnunes.heimdall.core.model.WallpaperType
 import io.github.italobnunes.heimdall.core.ui.HeimdallTheme
 import io.github.italobnunes.heimdall.files.FilePickerScreen
+import io.github.italobnunes.heimdall.fonts.FontLibrary
+import io.github.italobnunes.heimdall.fonts.LocalElementStyles
+import io.github.italobnunes.heimdall.fonts.rememberElementStyles
+import io.github.italobnunes.heimdall.fonts.rememberFontFamilies
+import io.github.italobnunes.heimdall.settings.FontElementScreen
+import io.github.italobnunes.heimdall.settings.FontManagerScreen
+import io.github.italobnunes.heimdall.settings.FontPickerScreen
+import io.github.italobnunes.heimdall.settings.FontSettingsScreen
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.text.font.FontFamily
 import io.github.italobnunes.heimdall.home.HomeActions
 import io.github.italobnunes.heimdall.home.HomeScreen
 import io.github.italobnunes.heimdall.home.WallpaperLayer
@@ -58,7 +69,20 @@ class MainActivity : ComponentActivity(), HomeActions {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { HeimdallTheme { LauncherRoot() } }
+        setContent { ThemedRoot() }
+    }
+
+    /** Tema com as fontes escolhidas pelo usuário (interface e estilo de cada texto da tela inicial). */
+    @Composable
+    private fun ThemedRoot() {
+        val config by container.config.collectAsStateWithLifecycle()
+        val fonts = config?.fonts ?: FontConfig()
+        val families = rememberFontFamilies(container.fonts, fonts.fontIds())
+        HeimdallTheme(fontFamily = families[fonts.uiFont] ?: FontFamily.Default, textScale = fonts.uiScale) {
+            CompositionLocalProvider(LocalElementStyles provides rememberElementStyles(fonts, families)) {
+                LauncherRoot()
+            }
+        }
     }
 
     override fun onResume() {
@@ -137,7 +161,18 @@ class MainActivity : ComponentActivity(), HomeActions {
                     // Volta ao editor do card (pula a escolha do pacote, que é um diálogo).
                     back()
                 }
-                Screen.Clock -> ClockSettingsScreen(cfg, container)
+                Screen.Fonts -> FontSettingsScreen(cfg, appList, container, ::navigate)
+                is Screen.FontElementEditor -> FontElementScreen(screen.element, cfg, appList, container, ::navigate)
+                is Screen.FontPicker -> FontPickerScreen(screen.element, cfg, container, ::navigate, onDone = ::back)
+                Screen.FontManager -> FontManagerScreen(container, ::navigate)
+                Screen.FontImportPicker -> FilePickerScreen(
+                    title = "Importar fonte",
+                    media = container.media,
+                    extensions = FontLibrary.EXTENSIONS,
+                    onPicked = ::importFont,
+                    fileIcon = "🔤",
+                )
+                Screen.Clock -> ClockSettingsScreen(cfg, container, ::navigate)
                 Screen.HiddenApps -> HiddenAppsScreen(cfg, appList, container)
                 Screen.HomeButton -> HomeButtonScreen(
                     config = cfg,
@@ -181,6 +216,21 @@ class MainActivity : ComponentActivity(), HomeActions {
                 withContext(Dispatchers.Main) { back() }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) { toast("Não foi possível usar a imagem: ${e.message}") }
+            }
+        }
+    }
+
+    /** Copia a fonte para o app e volta à tela anterior (lista de fontes ou gerenciador). */
+    private fun importFont(file: File) {
+        container.scope.launch {
+            try {
+                val font = withContext(Dispatchers.IO) { container.fonts.import(file) }
+                withContext(Dispatchers.Main) {
+                    toast("Fonte \"${font.name}\" importada")
+                    back()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { toast("Não foi possível importar a fonte: ${e.message}") }
             }
         }
     }

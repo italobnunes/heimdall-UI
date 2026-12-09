@@ -29,7 +29,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -44,6 +43,7 @@ import io.github.italobnunes.heimdall.core.model.CategoryType
 import io.github.italobnunes.heimdall.core.model.ClockConfig
 import io.github.italobnunes.heimdall.core.model.ClockFormat
 import io.github.italobnunes.heimdall.core.model.LauncherConfig
+import io.github.italobnunes.heimdall.fonts.LocalElementStyles
 import io.github.italobnunes.heimdall.ui.MenuOption
 import io.github.italobnunes.heimdall.ui.OptionsDialog
 import io.github.italobnunes.heimdall.ui.TextInputDialog
@@ -82,8 +82,6 @@ private sealed interface MenuState {
     data class Rename(val app: AppEntry) : MenuState
 }
 
-private val textShadow = Shadow(Color.Black, blurRadius = 8f)
-
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun HomeScreen(
@@ -95,6 +93,7 @@ fun HomeScreen(
 ) {
     val firstCard = remember { FocusRequester() }
     var menu by remember { mutableStateOf<MenuState?>(null) }
+    val styles = LocalElementStyles.current
 
     Column(
         Modifier
@@ -120,9 +119,8 @@ fun HomeScreen(
             itemsIndexed(rows, key = { _, row -> row.category.id }) { rowIndex, row ->
                 Column {
                     Text(
-                        text = row.category.name,
-                        style = MaterialTheme.typography.titleLarge.copy(shadow = textShadow),
-                        color = Color.White,
+                        text = styles.categoryTitle.text(row.category.name),
+                        style = styles.categoryTitle.style,
                         modifier = Modifier.padding(start = 48.dp, bottom = 4.dp),
                     )
                     LazyRow(
@@ -227,17 +225,13 @@ private fun TopBar(clock: ClockConfig, onOpenSettings: () -> Unit) {
     ) {
         Button(onClick = onOpenSettings) { Text("⚙  Ajustes") }
         Spacer(Modifier.weight(1f))
+        val styles = LocalElementStyles.current
         Column(horizontalAlignment = Alignment.End) {
-            Text(
-                timeFormat.format(now),
-                style = MaterialTheme.typography.displaySmall.copy(shadow = textShadow),
-                color = Color.White,
-            )
+            Text(styles.clock.text(timeFormat.format(now)), style = styles.clock.style)
             if (clock.showDate) {
                 Text(
-                    dateFormat.format(now).replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.titleSmall.copy(shadow = textShadow),
-                    color = Color.White.copy(alpha = 0.85f),
+                    styles.date.text(dateFormat.format(now).replaceFirstChar { it.uppercase() }),
+                    style = styles.date.style,
                 )
             }
         }

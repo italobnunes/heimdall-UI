@@ -1,5 +1,7 @@
 package io.github.italobnunes.heimdall
 
+import io.github.italobnunes.heimdall.core.model.TextElement
+
 /** Informações da versão instalada, exibidas nos Ajustes. */
 data class BuildConfigInfo(val versionName: String)
 
@@ -16,6 +18,12 @@ sealed interface Screen {
     data class CardEditor(val appKey: String) : Screen
     data class CardImagePicker(val appKey: String) : Screen
     data class IconPicker(val appKey: String, val pack: String) : Screen
+    data object Fonts : Screen
+    data class FontElementEditor(val element: TextElement) : Screen
+    /** Escolha de fonte; element null = fonte da interface. */
+    data class FontPicker(val element: TextElement?) : Screen
+    data object FontManager : Screen
+    data object FontImportPicker : Screen
     data object Clock : Screen
     data object HiddenApps : Screen
     data object HomeButton : Screen

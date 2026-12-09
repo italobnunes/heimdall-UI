@@ -21,6 +21,7 @@ data class LauncherConfig(
     /** Personalização de cada card (chave = AppEntry.key). */
     val cardOverrides: Map<String, CardOverride> = emptyMap(),
     val clock: ClockConfig = ClockConfig(),
+    val fonts: FontConfig = FontConfig(),
     val homeKey: HomeKeyConfig = HomeKeyConfig(),
 )
 

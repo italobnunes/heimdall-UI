@@ -10,11 +10,11 @@ Launcher gratuito, leve e personalizável para Android TV.
 ## Destaques
 - Wallpapers de fotos: foto fixa ou slideshow de uma pasta, com filtros
 - Cards personalizados: imagem própria para cada app e pacotes de ícones
-- Fontes avançadas: TTF/OTF locais e estilo separado para cada elemento da interface (Fase 4)
+- Fontes avançadas: arquivos TTF/OTF próprios e estilo separado para relógio, data, títulos e nomes dos apps
 - Navegação 100% pelo controle remoto e substituição do botão Home
 
 ## Status
-**Fase 3 (cards e pacotes de ícones) concluída e testada no emulador Android TV 9.** Ainda falta testar no Mi TV Stick e na TCL.
+**Fase 4 (fontes avançadas) concluída e testada no emulador Android TV 9.** Ainda falta testar no Mi TV Stick e na TCL.
 Requisitos e roadmap completos em [docs/REQUISITOS.md](docs/REQUISITOS.md).
 
 O que já funciona:
@@ -34,10 +34,18 @@ O que já funciona:
   - encaixe (preencher, ajustar ou esticar), desfoque, saturação e escurecimento
   - degradê ou cor sólida
 - Relógio configurável (12h/24h, data)
+- Fontes:
+  - fonte da interface (menus e ajustes) e tamanho de todos os textos (90% a 120%)
+  - 7 fontes do sistema (padrão, condensada, serifada, monoespaçada, casual, cursiva e versalete)
+  - importar arquivos `.ttf`/`.otf` da TV ou de um pendrive (copiados para o app); arquivos inválidos são recusados
+  - estilo próprio para relógio, data, títulos das categorias e nomes dos apps: fonte, tamanho,
+    peso, itálico, cor, sombra, espaço entre letras e maiúsculas, com prévia ao vivo
+  - excluir uma fonte em uso faz os textos voltarem à fonte padrão
 - Assumir o botão Home pelo serviço de acessibilidade, com instruções de ADB na tela
 
 Desempenho medido no emulador Android TV 9: APK release com cerca de 1,5 MB e 31 a 34 MB de RAM com o slideshow ativo.
 Pacotes de ícones são lidos só quando usados, e os ícones são carregados no tamanho do card.
+As fontes são carregadas uma vez, fora da tela principal, assim que a configuração é lida.
 As fotos são decodificadas no tamanho da tela e o slideshow pausa quando o launcher não está visível.
 
 ## Instalar numa TV pelo ADB

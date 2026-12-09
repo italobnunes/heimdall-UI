@@ -11,7 +11,9 @@ import io.github.italobnunes.heimdall.BuildConfigInfo
 import io.github.italobnunes.heimdall.Screen
 import io.github.italobnunes.heimdall.core.model.AppEntry
 import io.github.italobnunes.heimdall.core.model.ClockFormat
+import io.github.italobnunes.heimdall.core.model.FontConfig
 import io.github.italobnunes.heimdall.core.model.LauncherConfig
+import io.github.italobnunes.heimdall.core.model.TextElement
 import io.github.italobnunes.heimdall.ui.AppIcon
 import io.github.italobnunes.heimdall.ui.SettingItem
 import io.github.italobnunes.heimdall.ui.SettingNote
@@ -32,6 +34,13 @@ fun SettingsMainScreen(
         item { SettingItem("Categorias", "${config.categories.size}", "Criar, renomear, ordenar e escolher apps") { navigate(Screen.Categories) } }
         item { SettingItem("Wallpaper", config.wallpaper.type.label, "Foto, slideshow, cor ou degradê de fundo") { navigate(Screen.Wallpaper) } }
         item { SettingItem("Cards", config.cards.shape.label, "Formato, pacote de ícones, efeitos de foco") { navigate(Screen.Cards) } }
+        item {
+            SettingItem(
+                "Fontes",
+                if (config.fonts == FontConfig()) "Padrão" else "Personalizadas",
+                "Fonte da interface, estilo do relógio, títulos e nomes, fontes TTF/OTF",
+            ) { navigate(Screen.Fonts) }
+        }
         item { SettingItem("Relógio", config.clock.format.label) { navigate(Screen.Clock) } }
         item { SettingItem("Apps ocultos", "${config.hiddenApps.size}") { navigate(Screen.HiddenApps) } }
         item {
@@ -46,7 +55,7 @@ fun SettingsMainScreen(
 }
 
 @Composable
-fun ClockSettingsScreen(config: LauncherConfig, container: AppContainer) {
+fun ClockSettingsScreen(config: LauncherConfig, container: AppContainer, navigate: (Screen) -> Unit) {
     val clock = config.clock
     SettingsPage("Relógio") {
         item {
@@ -59,6 +68,12 @@ fun ClockSettingsScreen(config: LauncherConfig, container: AppContainer) {
                 container.edit { update { it.copy(clock = it.clock.copy(showDate = !it.clock.showDate)) } }
             }
         }
+        item {
+            SettingItem("Fonte, cor e sombra da hora", description = "Também em Ajustes › Fontes") {
+                navigate(Screen.FontElementEditor(TextElement.CLOCK))
+            }
+        }
+        item { SettingItem("Fonte, cor e sombra da data") { navigate(Screen.FontElementEditor(TextElement.DATE)) } }
     }
 }
 

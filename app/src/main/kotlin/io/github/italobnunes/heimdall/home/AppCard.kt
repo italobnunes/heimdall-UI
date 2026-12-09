@@ -55,6 +55,7 @@ import io.github.italobnunes.heimdall.core.model.CardSize
 import io.github.italobnunes.heimdall.core.model.CardStyle
 import io.github.italobnunes.heimdall.core.model.IconInBanner
 import io.github.italobnunes.heimdall.core.model.LabelMode
+import io.github.italobnunes.heimdall.fonts.LocalElementStyles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -161,12 +162,10 @@ fun AppCard(
         if (style.labelMode != LabelMode.NEVER) {
             Spacer(Modifier.height(10.dp))
             val visible = style.labelMode == LabelMode.ALWAYS || focused || forceFocused
+            val label = LocalElementStyles.current.cardLabel
             Text(
-                text = app.label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    shadow = Shadow(Color.Black, blurRadius = 6f),
-                ),
-                color = Color.White,
+                text = label.text(app.label),
+                style = label.style,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
@@ -217,10 +216,11 @@ private fun IconAndName(app: AppEntry, icon: ImageBitmap, height: Dp) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Image(icon, contentDescription = null, modifier = Modifier.size(height * 0.5f))
+        // Mesma fonte dos nomes dos apps, sem sombra (fica sobre o fundo do card).
+        val label = LocalElementStyles.current.cardLabel
         Text(
-            text = app.label,
-            style = MaterialTheme.typography.titleSmall,
-            color = Color.White,
+            text = label.text(app.label),
+            style = label.style.copy(shadow = null),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
