@@ -72,6 +72,8 @@ interface HomeActions {
     fun moveInCategory(categoryId: String, app: AppEntry, delta: Int)
     fun nextWallpaperPhoto()
     fun customizeCard(app: AppEntry)
+    /** Executa [action] direto, ou depois do PIN se o controle parental proteger os ajustes. */
+    fun guardSettings(action: () -> Unit)
 }
 
 /** Teclas do controle que passam para a próxima foto do slideshow. */
@@ -167,7 +169,7 @@ fun HomeScreen(
                     override = config.cardOverrides[app.key],
                     visuals = visuals,
                     onClick = { actions.launch(app) },
-                    onLongClick = { menu = MenuState.Main(app, row.category) },
+                    onLongClick = { actions.guardSettings { menu = MenuState.Main(app, row.category) } },
                     modifier = if (isStart) Modifier.focusRequester(firstCard) else Modifier,
                 )
             }
@@ -225,9 +227,13 @@ fun HomeScreen(
                 if (custom) add(MenuOption("Remover de \"${m.category.name}\"") { actions.removeFromCategory(m.category.id, m.app) })
                 add(MenuOption("Personalizar card…") { actions.customizeCard(m.app) })
                 add(MenuOption("Renomear…") { menu = MenuState.Rename(m.app) })
-                add(MenuOption("Ocultar app") { actions.hide(m.app) })
-                add(MenuOption("Informações do app") { actions.openAppInfo(m.app) })
-                add(MenuOption("Desinstalar") { actions.uninstall(m.app) })
+                if (m.app.isInput) {
+                    add(MenuOption("Ocultar entrada") { actions.hide(m.app) })
+                } else {
+                    add(MenuOption("Ocultar app") { actions.hide(m.app) })
+                    add(MenuOption("Informações do app") { actions.openAppInfo(m.app) })
+                    add(MenuOption("Desinstalar") { actions.uninstall(m.app) })
+                }
             },
             onDismiss = { if (menu === m) menu = null },
         )

@@ -36,8 +36,9 @@ fun buildRows(config: LauncherConfig, apps: List<AppEntry>): List<HomeRow> {
             CategoryType.MOST_USED -> visible.filter { launches(it) > 0 }
                 .sortedByDescending(::launches)
                 .take(DYNAMIC_ROW_LIMIT)
-            CategoryType.TV_APPS -> byLabel.filter { it.isTvApp }
-            CategoryType.ALL_APPS -> byLabel
+            CategoryType.TV_APPS -> byLabel.filter { it.isTvApp && !it.isInput }
+            CategoryType.ALL_APPS -> byLabel.filter { !it.isInput }
+            CategoryType.INPUTS -> byLabel.filter { it.isInput }
         }
         val sorted = when (category.sort) {
             CategorySort.DEFAULT -> natural

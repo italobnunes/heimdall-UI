@@ -31,4 +31,6 @@ sealed interface Screen {
     data object Clock : Screen
     data object HiddenApps : Screen
     data object HomeButton : Screen
+    data object Parental : Screen
+    data object LockedApps : Screen
 }

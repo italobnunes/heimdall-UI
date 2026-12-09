@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class LauncherConfig(
-    val version: Int = 1,
+    val version: Int = CURRENT_VERSION,
     /** false até a primeira carga de apps preencher a categoria Favoritos. */
     val seeded: Boolean = false,
     val categories: List<Category> = Category.defaults(),
@@ -28,7 +28,41 @@ data class LauncherConfig(
     /** Minutos sem uso até atenuar a tela (proteção contra burn-in); 0 = desligado. */
     val idleDimMinutes: Int = 0,
     val backup: BackupConfig = BackupConfig(),
-)
+    val parental: ParentalConfig = ParentalConfig(),
+) {
+    companion object {
+        /** 2: categoria "Entradas". */
+        const val CURRENT_VERSION = 2
+    }
+}
+
+/**
+ * Controle parental. O PIN é guardado só como hash (SHA-256 com sal).
+ * Vale dentro do Heimdall: não impede abrir apps por outros caminhos do sistema.
+ */
+@Serializable
+data class ParentalConfig(
+    val pinHash: String? = null,
+    val pinSalt: String? = null,
+    /** Apps e entradas que pedem o PIN (chaves de AppEntry). */
+    val lockedApps: Set<String> = emptySet(),
+    /** Pedir o PIN para abrir os ajustes e o menu dos cards. */
+    val lockSettings: Boolean = false,
+    /** Se ligado, os apps só ficam bloqueados entre [fromHour] e [toHour]. */
+    val scheduleEnabled: Boolean = false,
+    val fromHour: Int = 20,
+    val toHour: Int = 7,
+) {
+    val hasPin: Boolean get() = pinHash != null
+
+    /** Os apps bloqueados pedem PIN nesta hora do dia? */
+    fun appsLockedAt(hour: Int): Boolean = when {
+        !scheduleEnabled -> true
+        fromHour == toHour -> true
+        fromHour < toHour -> hour in fromHour until toHour
+        else -> hour >= fromHour || hour < toHour // atravessa a meia-noite
+    }
+}
 
 @Serializable
 data class BackupConfig(
@@ -58,6 +92,8 @@ data class Category(
             Category(FAVORITES_ID, "Favoritos", CategoryType.CUSTOM),
             Category("recent", "Recentes", CategoryType.RECENT),
             Category("tv", "Apps de TV", CategoryType.TV_APPS),
+            // Só aparece em TVs com entradas (HDMI/AV); some sozinha no Mi Stick.
+            Category("inputs", "Entradas", CategoryType.INPUTS),
             Category("all", "Todos os apps", CategoryType.ALL_APPS),
         )
     }
@@ -70,6 +106,7 @@ enum class CategoryType(val label: String) {
     MOST_USED("Mais usados"),
     TV_APPS("Apps de TV"),
     ALL_APPS("Todos os apps"),
+    INPUTS("Entradas (HDMI/AV)"),
 }
 
 @Serializable

@@ -65,7 +65,8 @@ class ConfigRepository(context: Context, scope: CoroutineScope) {
     // ---- Operações comuns -------------------------------------------------
 
     /** Na primeira execução, preenche Favoritos com alguns apps de TV. */
-    suspend fun seedIfNeeded(apps: List<AppEntry>) = update { c ->
+    suspend fun seedIfNeeded(apps: List<AppEntry>) = update { raw ->
+        val c = migrate(raw)
         if (c.seeded || apps.isEmpty()) return@update c
         val favorites = apps.filter { it.isTvApp }.take(8).map { it.key }
         c.copy(
@@ -74,6 +75,19 @@ class ConfigRepository(context: Context, scope: CoroutineScope) {
                 if (it.id == Category.FAVORITES_ID && it.appKeys.isEmpty()) it.copy(appKeys = favorites) else it
             },
         )
+    }
+
+    /** Atualiza configurações de versões anteriores (e backups antigos restaurados). */
+    fun migrate(c: LauncherConfig): LauncherConfig {
+        if (c.version >= LauncherConfig.CURRENT_VERSION) return c
+        var categories = c.categories
+        // v1: categoria "Entradas" (HDMI/AV), logo antes de "Todos os apps".
+        if (categories.none { it.type == CategoryType.INPUTS }) {
+            val inputs = Category("inputs", "Entradas", CategoryType.INPUTS)
+            val at = categories.indexOfFirst { it.type == CategoryType.ALL_APPS }
+            categories = if (at < 0) categories + inputs else categories.toMutableList().apply { add(at, inputs) }
+        }
+        return c.copy(version = LauncherConfig.CURRENT_VERSION, categories = categories)
     }
 
     suspend fun recordLaunch(appKey: String) = update { c ->

@@ -222,8 +222,22 @@ Requisitos: RF-05, RF-06, RF-09, RF-23, RF-24, RF-70 a RF-77.
 - Gravar na memória da TV pede `WRITE_EXTERNAL_STORAGE` (só até o Android 9). Nos pendrives, o arquivo vai para a
   pasta do app (`Android/data/io.github.italobnunes.heimdall/files`), a única gravável sem permissão especial.
 
-**Parte B: pendente.** RF-70 entradas HDMI, RF-71 controle parental, RF-74 canais e RF-75 notificações (a validar:
-podem exigir permissões de sistema). RF-77 (idiomas) foi para a Fase 6, junto com a tradução.
+**Parte B: concluída** (v0.6.0). Testada no emulador Android TV 9.
+- RF-70: entradas físicas lidas pelo `TvInputManager` (só as de passthrough, sem as ocultas pelo usuário), atualizadas
+  quando aparecem ou somem. Abrem pela URI `TvContract.buildChannelUriForPassthroughInput`, que o app de TV do sistema
+  trata. Ficam na categoria automática "Entradas", criada também em configurações e backups antigos (migração v2).
+  O emulador e o Mi Stick não têm entradas; **falta testar na TCL**.
+- RF-71: PIN guardado como SHA-256 com sal; bloqueio por app ou entrada, horário opcional (pode atravessar a meia-noite),
+  proteção dos ajustes e do menu dos cards; a tela do controle parental sempre pede o PIN; 5 erros seguidos travam
+  por 30 s. Limite conhecido: o bloqueio vale só dentro do Heimdall.
+- RF-74 (canais/Watch Next): **inviável sem permissão de sistema.** Ler os programas de outros apps exige
+  `ACCESS_ALL_EPG_DATA`, que é `signature|privileged` (só launchers de fábrica). Sem ela, o provedor de TV só devolve
+  os dados do próprio app. Fica fora do escopo.
+- RF-75 (notificações): **viável, mas adiado.** Pede um `NotificationListenerService` e que o usuário dê "acesso às
+  notificações" (pelo menu, se a TV mostrar, ou por ADB com `cmd notification allow_listener`). Por manter um serviço
+  ativo e ler o conteúdo das notificações, fica como opcional para depois da Fase 6.
+
+RF-77 (idiomas) foi para a Fase 6, junto com a tradução.
 
 ### Fase 6: Polimento e release
 - Otimizações para o Mi Stick, tradução e chave de assinatura de release.

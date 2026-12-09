@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.tv.TvInputManager
 import android.util.LruCache
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.scale
@@ -31,6 +32,7 @@ class AppVisuals(private val context: Context, val packs: IconPacks) {
 
     /** Banner declarado pelo app, ou null se ele não tiver um. Chamar fora da main thread. */
     fun banner(app: AppEntry): Bitmap? = cached("b:${app.key}") {
+        if (app.isInput) return@cached null
         val pm = context.packageManager
         val drawable = runCatching { pm.getActivityBanner(ComponentName(app.packageName, app.activityName)) }.getOrNull()
             ?: runCatching { pm.getApplicationBanner(app.packageName) }.getOrNull()
@@ -40,6 +42,13 @@ class AppVisuals(private val context: Context, val packs: IconPacks) {
     /** Ícone do app (sempre existe). Chamar fora da main thread. */
     fun icon(app: AppEntry): Bitmap? = cached("i:${app.key}") {
         val pm = context.packageManager
+        // Entrada de TV: ícone da própria entrada; sem ele, o do app de TV que a fornece.
+        app.inputId?.let { id ->
+            val manager = context.getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager
+            val inputIcon = runCatching { manager?.getTvInputInfo(id)?.loadIcon(context) }.getOrNull()
+            val drawable = inputIcon ?: runCatching { pm.getApplicationIcon(app.packageName) }.getOrNull()
+            return@cached drawable?.toBitmap(ICON_SIZE, ICON_SIZE)
+        }
         val drawable = runCatching { pm.getActivityIcon(ComponentName(app.packageName, app.activityName)) }.getOrNull()
             ?: runCatching { pm.getApplicationIcon(app.packageName) }.getOrNull()
         drawable?.toBitmap(ICON_SIZE, ICON_SIZE)

@@ -15,7 +15,8 @@ Launcher gratuito, leve e personalizável para Android TV.
 - Navegação 100% pelo controle remoto e substituição do botão Home
 
 ## Status
-**Fase 5, parte A (categorias, abertura automática, backup e proteção de tela) concluída e testada no emulador Android TV 9.**
+**Fase 5 (categorias, abertura automática, backup, proteção de tela, entradas HDMI e controle parental) concluída e testada
+no emulador Android TV 9.** As entradas HDMI só aparecem em TVs (como a TCL); o emulador e o Mi Stick não têm.
 Ainda falta testar no Mi TV Stick e na TCL.
 Requisitos e roadmap completos em [docs/REQUISITOS.md](docs/REQUISITOS.md).
 
@@ -27,6 +28,10 @@ O que já funciona:
 - Backup e restauração em `.zip` (configuração, imagens e fontes), na memória da TV ou num pendrive,
   com backup automático diário opcional; temas exportam e importam só a aparência
 - Proteção de tela: escurece a tela inicial parada após 5 a 60 minutos; a primeira tecla só acorda a tela
+- Entradas HDMI/AV como cards (categoria "Entradas"), que podem ir para qualquer categoria e ser personalizadas
+- Controle parental: PIN de 4 dígitos (digitado na tela ou pelos números do controle) para abrir apps e entradas
+  escolhidos, opcionalmente só num horário, e para abrir os ajustes e o menu dos cards. O PIN é salvo só como hash
+  e 5 erros seguidos bloqueiam novas tentativas por 30 s
 - Cards em banner 16:9 ou ícone, com tamanho, cantos e nomes configuráveis
 - Menu do card (segure OK): mover, adicionar a uma categoria, personalizar, renomear, ocultar, informações e desinstalar
 - Personalizar card: imagem própria (copiada para o app, então funciona sem o pendrive), ícone escolhido num pacote,

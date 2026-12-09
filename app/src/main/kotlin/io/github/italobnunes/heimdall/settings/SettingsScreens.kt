@@ -58,6 +58,13 @@ fun SettingsMainScreen(
         item { SettingItem("Backup e temas", description = "Salvar, restaurar e compartilhar a configuração") { navigate(Screen.Backup) } }
         item {
             SettingItem(
+                "Controle parental",
+                if (config.parental.hasPin) "Ativo" else "Desligado",
+                "PIN para abrir apps escolhidos e os ajustes",
+            ) { navigate(Screen.Parental) }
+        }
+        item {
+            SettingItem(
                 "Botão Home",
                 if (homeButtonActive) "Ativo" else "Inativo",
                 "Fazer o Heimdall abrir ao apertar Home",

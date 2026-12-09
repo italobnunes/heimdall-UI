@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.media.tv.TvInputManager
+import android.os.Handler
+import android.os.Looper
 import androidx.core.content.ContextCompat
 import io.github.italobnunes.heimdall.core.model.AppEntry
 import kotlinx.coroutines.Dispatchers
@@ -42,9 +45,32 @@ class AppRepository(private val context: Context) {
         // Transmissões de sistema protegidas: só o sistema pode enviá-las.
         ContextCompat.registerReceiver(context, receiver, packages, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(context, receiver, media, ContextCompat.RECEIVER_EXPORTED)
+        // Entradas de vídeo que aparecem ou somem (ex.: HDMI-CEC, caixas de som).
+        val tvInputs = context.getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager
+        val inputCallback = object : TvInputManager.TvInputCallback() {
+            override fun onInputAdded(inputId: String) { trySend(Unit) }
+            override fun onInputRemoved(inputId: String) { trySend(Unit) }
+            override fun onInputUpdated(inputId: String) { trySend(Unit) }
+        }
+        tvInputs?.registerCallback(inputCallback, Handler(Looper.getMainLooper()))
         trySend(Unit)
-        awaitClose { context.unregisterReceiver(receiver) }
-    }.conflate().mapLatest { loadLaunchableApps() }.flowOn(Dispatchers.IO)
+        awaitClose {
+            context.unregisterReceiver(receiver)
+            tvInputs?.unregisterCallback(inputCallback)
+        }
+    }.conflate().mapLatest { loadLaunchableApps() + loadInputs() }.flowOn(Dispatchers.IO)
+
+    /** Entradas físicas (HDMI, AV, componente…). TVs sem entradas (como o Mi Stick) devolvem lista vazia. */
+    fun loadInputs(): List<AppEntry> {
+        val manager = context.getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager ?: return emptyList()
+        return runCatching { manager.tvInputList }.getOrDefault(emptyList())
+            .filter { it.isPassthroughInput && !it.isHidden(context) && it.parentId == null }
+            .map { info ->
+                val label = (info.loadCustomLabel(context) ?: info.loadLabel(context)).toString()
+                AppEntry(info.serviceInfo.packageName, info.serviceInfo.name, label, isTvApp = true, inputId = info.id)
+            }
+            .sortedBy { it.label.lowercase() }
+    }
 
     fun loadLaunchableApps(): List<AppEntry> {
         val pm = context.packageManager

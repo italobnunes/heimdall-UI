@@ -52,6 +52,12 @@ import io.github.italobnunes.heimdall.home.HomeActions
 import io.github.italobnunes.heimdall.home.HomeScreen
 import io.github.italobnunes.heimdall.home.WallpaperLayer
 import io.github.italobnunes.heimdall.home.buildRows
+import io.github.italobnunes.heimdall.home.visibleApps
+import io.github.italobnunes.heimdall.parental.LockedAppsScreen
+import io.github.italobnunes.heimdall.parental.ParentalScreen
+import io.github.italobnunes.heimdall.parental.Pin
+import io.github.italobnunes.heimdall.parental.PinDialog
+import android.media.tv.TvContract
 import io.github.italobnunes.heimdall.homekey.HomeButtonScreen
 import io.github.italobnunes.heimdall.homekey.HomeLaunchers
 import io.github.italobnunes.heimdall.settings.CardEditorScreen
@@ -126,7 +132,33 @@ class MainActivity : ComponentActivity(), HomeActions {
     }
 
     private fun navigate(screen: Screen) {
-        backStack.add(screen)
+        // Com PIN definido, a tela do controle parental sempre pede o PIN.
+        if (screen == Screen.Parental && container.config.value?.parental?.hasPin == true) {
+            requestPin("Controle parental") { backStack.add(screen) }
+        } else {
+            backStack.add(screen)
+        }
+    }
+
+    // ---- Controle parental -------------------------------------------------
+
+    private class PinRequest(val title: String, val onSuccess: () -> Unit)
+
+    private var pinRequest by mutableStateOf<PinRequest?>(null)
+
+    private fun requestPin(title: String, onSuccess: () -> Unit) {
+        pinRequest = PinRequest(title, onSuccess)
+    }
+
+    override fun guardSettings(action: () -> Unit) {
+        val p = container.config.value?.parental
+        if (p != null && p.hasPin && p.lockSettings) requestPin("Ajustes protegidos", action) else action()
+    }
+
+    private fun isLockedNow(app: AppEntry): Boolean {
+        val p = container.config.value?.parental ?: return false
+        return p.hasPin && app.key in p.lockedApps &&
+            p.appsLockedAt(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY))
     }
 
     private fun back() {
@@ -227,6 +259,25 @@ class MainActivity : ComponentActivity(), HomeActions {
                         }
                     },
                 )
+                Screen.Parental -> ParentalScreen(cfg, container, ::navigate)
+                Screen.LockedApps -> LockedAppsScreen(cfg, visibleApps(cfg, appList), container)
+            }
+
+            pinRequest?.let { request ->
+                PinDialog(
+                    title = request.title,
+                    subtitle = "Digite o PIN",
+                    onEntered = { pin ->
+                        if (Pin.matches(cfg.parental, pin)) {
+                            pinRequest = null
+                            request.onSuccess()
+                            null
+                        } else {
+                            "PIN incorreto"
+                        }
+                    },
+                    onDismiss = { if (pinRequest === request) pinRequest = null },
+                )
             }
 
             // Proteção de tela: escurece a tela inicial parada; qualquer tecla acorda.
@@ -317,15 +368,21 @@ class MainActivity : ComponentActivity(), HomeActions {
     override fun customizeCard(app: AppEntry) = navigate(Screen.CardEditor(app.key))
 
     override fun launch(app: AppEntry) {
-        val opened = startSafely(
-            Intent(Intent.ACTION_MAIN)
-                .setClassName(app.packageName, app.activityName)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
-        )
+        if (isLockedNow(app)) requestPin(app.label) { open(app) } else open(app)
+    }
+
+    private fun open(app: AppEntry) {
+        val intent = if (app.inputId != null) {
+            // Entrada HDMI/AV: o app de TV do sistema abre a entrada pela URI de passthrough.
+            Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(app.inputId))
+        } else {
+            Intent(Intent.ACTION_MAIN).setClassName(app.packageName, app.activityName)
+        }
+        val opened = startSafely(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
         if (opened) container.edit { recordLaunch(app.key) }
     }
 
-    override fun openSettings() = navigate(Screen.Settings)
+    override fun openSettings() = guardSettings { navigate(Screen.Settings) }
 
     override fun openAppInfo(app: AppEntry) {
         startSafely(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null)))

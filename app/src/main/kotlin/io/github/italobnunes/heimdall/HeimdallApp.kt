@@ -87,7 +87,8 @@ class AppContainer(context: Context) {
         configRepository.update { current ->
             when (restored.kind) {
                 BackupManager.Kind.THEME -> BackupManager.applyTheme(current, restored.config)
-                BackupManager.Kind.BACKUP -> restored.config.copy(seeded = true, backup = current.backup)
+                BackupManager.Kind.BACKUP ->
+                    configRepository.migrate(restored.config).copy(seeded = true, backup = current.backup)
             }
         }
         visuals.clear()
