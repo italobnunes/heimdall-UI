@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+- Controle parental: depois de criar ou remover o PIN, o primeiro item da lista volta a ficar destacado.
+- Instala por cima da 1.0.0 (mesma chave), sem perder a configuração.
+
 ## 1.0.0
 - Idiomas português e inglês, seguindo o idioma da TV, com opção em Ajustes › Idioma.
 - Os nomes padrão das categorias acompanham o idioma. Categorias renomeadas mantêm o nome escolhido.
