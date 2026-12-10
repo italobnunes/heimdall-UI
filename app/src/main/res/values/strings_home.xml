@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tela inicial -->
-    <string name="home_settings_button">Settings</string>
+    <string name="home_settings_button">Heimdall settings</string>
+    <string name="home_wifi_button">Wi-Fi and network</string>
+    <string name="home_remote_battery">Remote battery</string>
     <string name="home_searching_apps">Looking for apps…</string>
-    <string name="home_move_left">Move left</string>
-    <string name="home_move_right">Move right</string>
     <string name="home_add_to_category">Add to a category…</string>
     <string name="home_remove_from_category">Remove from \"%1$s\"</string>
     <string name="home_customize_card">Customize card…</string>
@@ -16,6 +16,17 @@
     <string name="home_add_to_title">Add \"%1$s\" to…</string>
     <string name="home_no_categories">No categories available (create one in Settings › Categories)</string>
     <string name="home_rename_title">New name for the app</string>
+    <string name="home_move">Move</string>
+    <string name="home_move_hint">◀ ▶ move the app  ·  OK or Back to finish</string>
+    <string name="home_add_favorite">Add to favorites</string>
+    <string name="home_remove_favorite">Remove from favorites</string>
+
+    <!-- Ver a seguir -->
+    <string name="home_watch_next_play">Play</string>
+    <string name="home_watch_next_open_app">Open %1$s</string>
+    <string name="home_watch_next_permission_text">To show what you\'re watching in other apps, Heimdall needs permission to read the TV listings.</string>
+    <string name="home_watch_next_permission_button">Allow access</string>
+    <string name="home_watch_next_permission_denied">Permission not granted. If the TV doesn\'t show the request, run on a computer: adb shell pm grant %1$s android.permission.READ_TV_LISTINGS</string>
 
     <!-- PIN -->
     <string name="home_pin_parental">Parental controls</string>

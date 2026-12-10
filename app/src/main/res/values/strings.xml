@@ -31,6 +31,12 @@
     <string name="category_type_tv_apps">TV apps</string>
     <string name="category_type_all_apps">All apps</string>
     <string name="category_type_inputs">Inputs</string>
+    <string name="category_type_watch_next">Watch next</string>
+    <string name="category_type_shortcuts">Configuration</string>
+    <string name="shortcut_all_apps">All apps</string>
+    <string name="shortcut_categories">Edit categories</string>
+    <string name="shortcut_launcher_settings">Heimdall settings</string>
+    <string name="shortcut_android_settings">Android settings</string>
 
     <string name="sort_default">Default</string>
     <string name="sort_name">A–Z</string>

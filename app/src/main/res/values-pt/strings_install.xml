@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fileira "Aplicativos" e instalação de APK -->
+    <string name="category_type_app_tools">Aplicativos</string>
+    <string name="shortcut_install_apk">Instalar aplicativos de terceiros</string>
+    <string name="install_subtitle">Instale um APK salvo na memória da TV ou num pendrive</string>
+    <string name="install_pick_apk">Escolher APK…</string>
+    <string name="install_pick_apk_desc">Abre a memória da TV e os pendrives para escolher o arquivo</string>
+    <string name="install_status_allowed">✓ Permitido</string>
+    <string name="install_status_blocked">✗ Não permitido</string>
+    <string name="install_unknown_sources">Instalar apps de fontes desconhecidas</string>
+    <string name="install_unknown_sources_desc">A TV precisa permitir que o Heimdall \"instale aplicativos de terceiros\". Aperte OK para abrir essa opção nas configurações do Android.</string>
+    <string name="install_unknown_sources_manual">Esta TV não tem atalho direto. Abra as configurações do Android e procure \"Instalar apps desconhecidos\" ou \"Fontes desconhecidas\" (geralmente em Apps › Segurança e restrições ou Preferências do dispositivo › Segurança) e permita o Heimdall.</string>
+    <string name="install_all_files">Acesso a todos os arquivos</string>
+    <string name="install_all_files_desc">No Android 11 ou mais novo, o Heimdall só enxerga os arquivos APK com esta permissão. Aperte OK para abri-la.</string>
+    <string name="install_all_files_adb">Esta TV não mostra essa opção. Conceda pelo computador com: adb shell appops set %1$s MANAGE_EXTERNAL_STORAGE allow</string>
+    <string name="install_note">O Android sempre mostra a própria tela de confirmação antes de instalar. Instale só APKs de fontes confiáveis.</string>
+    <string name="install_blocked_title">Primeiro permita \"instalar aplicativos de terceiros\" para o Heimdall nas configurações da TV.</string>
+    <string name="install_files_blocked_title">Primeiro permita o \"acesso a todos os arquivos\" para o Heimdall, para os APKs aparecerem.</string>
+    <string name="install_open_settings">Abrir configurações</string>
+    <string name="install_preparing">Preparando a instalação de %1$s…</string>
+    <string name="install_success">App instalado: %1$s</string>
+    <string name="install_failed">Não foi possível instalar: %1$s</string>
+</resources>

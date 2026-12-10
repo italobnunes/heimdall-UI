@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fileiras "Sistema" e "Sobre" -->
+    <string name="category_type_system">System</string>
+    <string name="category_type_about">About</string>
+    <string name="shortcut_accessibility">Accessibility service</string>
+    <string name="shortcut_about_heimdall">Heimdall</string>
+    <string name="shortcut_about_device">This device</string>
+    <string name="about_whats_new">What\'s new</string>
+    <string name="about_changelog_this_version">New in this version (%1$s)</string>
+    <string name="about_changelog_version">Version %1$s</string>
+    <string name="about_changelog_missing">The list of changes isn\'t available in this build.</string>
+    <string name="about_qr_caption">Point your phone camera here to open the repository</string>
+
+    <string name="about_status_on">✓ Yes</string>
+    <string name="about_status_off">✗ No</string>
+    <string name="about_unknown">Unknown</string>
+
+    <!-- Sobre › Heimdall -->
+    <string name="about_section_version">Version</string>
+    <string name="about_version">Version</string>
+    <string name="about_release_date">Release date</string>
+    <string name="about_build">Build</string>
+    <string name="about_build_release">Release</string>
+    <string name="about_build_debug">Debug (test)</string>
+    <string name="about_repository">Repository</string>
+    <string name="about_package">Package</string>
+    <string name="about_installed">Installed on</string>
+    <string name="about_updated">Last updated</string>
+    <string name="about_no_browser">This TV has no browser. Open on another device: %1$s</string>
+    <string name="about_section_status">Status</string>
+    <string name="about_default_home">Default home screen</string>
+    <string name="about_home_service">Home button service</string>
+    <string name="about_watch_next_permission">Watch next permission</string>
+    <string name="about_install_permission">Install third-party apps</string>
+    <string name="about_files_permission">Access to all files</string>
+    <string name="about_parental">Parental controls (PIN)</string>
+    <string name="about_section_config">Setup</string>
+    <string name="about_apps_count">Installed apps</string>
+    <string name="about_categories_count">Categories</string>
+    <string name="about_categories_value">%1$d shown of %2$d</string>
+    <string name="about_hidden_apps">Hidden apps</string>
+
+    <!-- Sobre › Este dispositivo -->
+    <string name="about_section_device">Device</string>
+    <string name="about_model">Model</string>
+    <string name="about_device_name">Device name</string>
+    <string name="about_processor">Processor</string>
+    <string name="about_cores">cores</string>
+    <string name="about_architecture">Architecture</string>
+    <string name="about_ram">Memory (RAM)</string>
+    <string name="about_storage">Internal storage</string>
+    <string name="about_free_of">%1$s free of %2$s</string>
+    <string name="about_section_android">Android</string>
+    <string name="about_android_version">Android version</string>
+    <string name="about_security_patch">Security patch</string>
+    <string name="about_build_number">Build number</string>
+    <string name="about_kernel">Kernel</string>
+    <string name="about_uptime">On for</string>
+    <string name="about_language">Language</string>
+    <string name="about_timezone">Time zone</string>
+    <string name="about_section_display">Display</string>
+    <string name="about_resolution">Resolution</string>
+    <string name="about_hdr">HDR</string>
+    <string name="about_hdr_none">Not supported</string>
+    <string name="about_section_network">Network</string>
+    <string name="about_connection">Connection</string>
+    <string name="about_ip">IP address</string>
+    <string name="about_adb">ADB debugging</string>
+    <string name="about_network_none">Offline</string>
+    <string name="about_network_other">Other</string>
+</resources>

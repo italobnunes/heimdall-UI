@@ -50,6 +50,9 @@
     <!-- Categories -->
     <string name="settings_categories_subtitle">Rows on the home screen follow this order</string>
     <string name="settings_categories_start_tag">start</string>
+    <string name="settings_categories_hidden_tag">hidden</string>
+    <string name="settings_category_visible">Show on home screen</string>
+    <string name="settings_category_visible_desc">Hidden categories stay here, with their settings</string>
     <string name="settings_categories_new_custom">+ New custom category</string>
     <string name="settings_categories_add_automatic">+ Add automatic category</string>
     <string name="settings_categories_empty_note">Empty categories don\'t appear on the home screen.</string>

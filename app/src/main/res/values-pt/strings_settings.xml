@@ -49,6 +49,9 @@
     <!-- Categorias -->
     <string name="settings_categories_subtitle">A ordem aqui é a ordem das fileiras na tela inicial</string>
     <string name="settings_categories_start_tag">inicial</string>
+    <string name="settings_categories_hidden_tag">oculta</string>
+    <string name="settings_category_visible">Mostrar na tela inicial</string>
+    <string name="settings_category_visible_desc">Categorias ocultas continuam aqui, com seus ajustes</string>
     <string name="settings_categories_new_custom">+ Nova categoria personalizada</string>
     <string name="settings_categories_add_automatic">+ Adicionar categoria automática</string>
     <string name="settings_categories_empty_note">Categorias vazias não aparecem na tela inicial.</string>

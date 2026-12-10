@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tela inicial -->
-    <string name="home_settings_button">Ajustes</string>
+    <string name="home_settings_button">Ajustes do Heimdall</string>
+    <string name="home_wifi_button">Wi-Fi e rede</string>
+    <string name="home_remote_battery">Bateria do controle</string>
     <string name="home_searching_apps">Procurando apps…</string>
-    <string name="home_move_left">Mover para a esquerda</string>
-    <string name="home_move_right">Mover para a direita</string>
     <string name="home_add_to_category">Adicionar a uma categoria…</string>
     <string name="home_remove_from_category">Remover de \"%1$s\"</string>
     <string name="home_customize_card">Personalizar card…</string>
@@ -16,6 +16,17 @@
     <string name="home_add_to_title">Adicionar \"%1$s\" a…</string>
     <string name="home_no_categories">Nenhuma categoria disponível (crie uma em Ajustes › Categorias)</string>
     <string name="home_rename_title">Novo nome para o app</string>
+    <string name="home_move">Mover</string>
+    <string name="home_move_hint">◀ ▶ movem o app  ·  OK ou Voltar para concluir</string>
+    <string name="home_add_favorite">Adicionar aos favoritos</string>
+    <string name="home_remove_favorite">Remover dos favoritos</string>
+
+    <!-- Ver a seguir -->
+    <string name="home_watch_next_play">Assistir</string>
+    <string name="home_watch_next_open_app">Abrir %1$s</string>
+    <string name="home_watch_next_permission_text">Para mostrar o que você está assistindo nos outros apps, o Heimdall precisa da permissão de ler a programação da TV.</string>
+    <string name="home_watch_next_permission_button">Permitir acesso</string>
+    <string name="home_watch_next_permission_denied">Permissão não concedida. Se a TV não mostrar o pedido, rode num computador: adb shell pm grant %1$s android.permission.READ_TV_LISTINGS</string>
 
     <!-- PIN -->
     <string name="home_pin_parental">Controle parental</string>

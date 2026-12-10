@@ -36,6 +36,11 @@ val CategoryType.labelRes: Int
         CategoryType.TV_APPS -> R.string.category_type_tv_apps
         CategoryType.ALL_APPS -> R.string.category_type_all_apps
         CategoryType.INPUTS -> R.string.category_type_inputs
+        CategoryType.WATCH_NEXT -> R.string.category_type_watch_next
+        CategoryType.SHORTCUTS -> R.string.category_type_shortcuts
+        CategoryType.APP_TOOLS -> R.string.category_type_app_tools
+        CategoryType.SYSTEM -> R.string.category_type_system
+        CategoryType.ABOUT -> R.string.category_type_about
     }
 
 val CategorySort.labelRes: Int

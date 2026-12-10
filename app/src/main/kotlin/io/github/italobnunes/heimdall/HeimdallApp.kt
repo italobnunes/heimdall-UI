@@ -6,12 +6,17 @@ import android.content.Context
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
+import okio.Path.Companion.toOkioPath
 import io.github.italobnunes.heimdall.core.data.AppRepository
 import io.github.italobnunes.heimdall.core.data.AppVisuals
 import io.github.italobnunes.heimdall.core.data.ConfigRepository
 import io.github.italobnunes.heimdall.core.data.IconPacks
 import io.github.italobnunes.heimdall.core.data.MediaStorage
+import io.github.italobnunes.heimdall.core.data.WatchNextRepository
+import io.github.italobnunes.heimdall.core.data.WatchNextState
+import kotlinx.coroutines.flow.MutableSharedFlow
 import io.github.italobnunes.heimdall.core.model.AppEntry
 import io.github.italobnunes.heimdall.core.model.LauncherConfig
 import kotlinx.coroutines.CoroutineScope
@@ -37,14 +42,20 @@ class HeimdallApp : Application(), SingletonImageLoader.Factory {
     }
 
     /**
-     * Carregador de imagens econômico: as fotos são arquivos locais, então não há cache em disco;
-     * o cache de memória é pequeno (cabe a foto atual e a próxima do slideshow).
+     * Carregador de imagens econômico: o cache de memória é pequeno (cabe a foto atual e a próxima
+     * do slideshow). O cache em disco é pequeno também: só guarda as miniaturas do "Ver a seguir"
+     * baixadas da internet (as fotos do wallpaper são arquivos locais e não passam por ele).
      */
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         val lowRam = (getSystemService(ACTIVITY_SERVICE) as ActivityManager).isLowRamDevice
         return ImageLoader.Builder(context)
             .memoryCache { MemoryCache.Builder().maxSizePercent(context, if (lowRam) 0.10 else 0.15).build() }
-            .diskCache(null)
+            .diskCache {
+                DiskCache.Builder()
+                    .directory(cacheDir.resolve("watch_next_images").toOkioPath())
+                    .maxSizeBytes(20L * 1024 * 1024)
+                    .build()
+            }
             .build()
     }
 }
@@ -80,6 +91,18 @@ class AppContainer(context: Context) {
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     val backup = BackupManager(context, configRepository)
+
+    val watchNextRepository = WatchNextRepository(context)
+    private val watchNextRefresh = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** "Ver a seguir" de todos os apps; relido quando algum app muda a lista ou em [refreshWatchNext]. */
+    val watchNext: StateFlow<WatchNextState> = watchNextRepository.programs(watchNextRefresh)
+        .stateIn(scope, SharingStarted.Eagerly, WatchNextState.Loading)
+
+    /** Relê o "Ver a seguir" (ao voltar ao launcher ou depois de conceder a permissão). */
+    fun refreshWatchNext() {
+        watchNextRefresh.tryEmit(Unit)
+    }
 
     fun edit(block: suspend ConfigRepository.() -> Unit) {
         scope.launch { configRepository.block() }

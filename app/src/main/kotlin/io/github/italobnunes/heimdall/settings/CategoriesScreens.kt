@@ -16,6 +16,8 @@ import io.github.italobnunes.heimdall.core.model.Category
 import io.github.italobnunes.heimdall.core.model.CategoryLayout
 import io.github.italobnunes.heimdall.core.model.CategorySort
 import io.github.italobnunes.heimdall.core.model.CategoryType
+import io.github.italobnunes.heimdall.core.model.manualOrder
+import io.github.italobnunes.heimdall.core.model.shortcuts
 import io.github.italobnunes.heimdall.core.model.LauncherConfig
 import io.github.italobnunes.heimdall.home.visibleApps
 import io.github.italobnunes.heimdall.ui.countString
@@ -59,6 +61,13 @@ fun CategoryEditScreen(categoryId: String, config: LauncherConfig, container: Ap
             stringResource(R.string.settings_category_automatic, cat.type.label())
         },
     ) {
+        item {
+            SettingItem(
+                stringResource(R.string.settings_category_visible),
+                stringResource(if (cat.hidden) R.string.common_no else R.string.common_yes),
+                stringResource(R.string.settings_category_visible_desc),
+            ) { edit { it.copy(hidden = !it.hidden) } }
+        }
         if (cat.type == CategoryType.CUSTOM) {
             item {
                 SettingItem(stringResource(R.string.settings_category_choose_apps), "${cat.appKeys.size}") {
@@ -67,23 +76,25 @@ fun CategoryEditScreen(categoryId: String, config: LauncherConfig, container: Ap
             }
         }
         item { SettingItem(stringResource(R.string.settings_category_rename)) { rename = true } }
-        item {
+        // A fileira "Configuração" tem atalhos fixos: ordenação, exibição e limites não se aplicam.
+        val fixedRow = cat.type.shortcuts != null || cat.type == CategoryType.WATCH_NEXT
+        if (!fixedRow) item {
             SettingItem(
                 stringResource(R.string.settings_category_sort),
-                if (cat.sort == CategorySort.DEFAULT && cat.type == CategoryType.CUSTOM) {
+                if (cat.sort == CategorySort.DEFAULT && cat.type.manualOrder) {
                     stringResource(R.string.settings_category_sort_manual)
                 } else {
                     cat.sort.label()
                 },
-                if (cat.type == CategoryType.CUSTOM) stringResource(R.string.settings_category_sort_manual_desc) else null,
+                if (cat.type.manualOrder) stringResource(R.string.settings_category_sort_manual_desc) else null,
             ) { edit { it.copy(sort = CategorySort.entries.next(it.sort)) } }
         }
-        item {
+        if (!fixedRow) item {
             SettingItem(stringResource(R.string.settings_category_layout), cat.layout.label()) {
                 edit { it.copy(layout = CategoryLayout.entries.next(it.layout)) }
             }
         }
-        item {
+        if (cat.type.shortcuts == null) item {
             SettingItem(
                 stringResource(R.string.settings_category_max_items),
                 if (cat.maxItems == 0) stringResource(R.string.settings_category_no_limit) else "${cat.maxItems}",
@@ -91,7 +102,7 @@ fun CategoryEditScreen(categoryId: String, config: LauncherConfig, container: Ap
                 edit { it.copy(maxItems = ITEM_LIMITS.next(ITEM_LIMITS.minBy { l -> kotlin.math.abs(l - it.maxItems) })) }
             }
         }
-        if (cat.layout == CategoryLayout.GRID) {
+        if (cat.layout == CategoryLayout.GRID && !fixedRow) {
             item {
                 SettingItem(
                     stringResource(R.string.settings_category_grid_rows),
@@ -157,7 +168,9 @@ fun CategoriesScreen(config: LauncherConfig, container: AppContainer, navigate: 
             }
             val layout = cat.layout.label()
             val startTag = stringResource(R.string.settings_categories_start_tag)
+            val hiddenTag = stringResource(R.string.settings_categories_hidden_tag)
             val detail = buildList {
+                if (cat.hidden) add(hiddenTag)
                 add(kind)
                 add(layout)
                 if (cat.id == config.startCategoryId) add(startTag)

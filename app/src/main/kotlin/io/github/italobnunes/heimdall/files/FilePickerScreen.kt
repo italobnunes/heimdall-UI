@@ -46,7 +46,11 @@ fun FilePickerScreen(
     val context = LocalContext.current
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
     var granted by remember {
-        mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
+        // "Acesso a todos os arquivos" (dado para instalar APKs) também basta para navegar.
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED ||
+                (Build.VERSION.SDK_INT >= 30 && android.os.Environment.isExternalStorageManager()),
+        )
     }
     val requestPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
     LaunchedEffect(Unit) { if (!granted) requestPermission.launch(permission) }

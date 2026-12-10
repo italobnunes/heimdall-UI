@@ -15,8 +15,11 @@ android {
         applicationId = "io.github.italobnunes.heimdall"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.0.1"
+        versionCode = 10
+        versionName = "1.1.0"
+        // Mostrados em Sobre › Heimdall. Atualize a data junto com a versão.
+        buildConfigField("String", "RELEASE_DATE", "\"2026-12-10\"")
+        buildConfigField("String", "REPOSITORY_URL", "\"https://github.com/italobnunes/heimdall-UI\"")
     }
 
     // Chave de release fora do repositório. Procura keystore.properties na raiz do projeto
@@ -59,7 +62,35 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+}
+
+/** Copia o CHANGELOG.md da raiz para os assets do APK (tela "Novidades desta versão"). */
+abstract class CopyChangelog : DefaultTask() {
+    @get:InputFile
+    abstract val source: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val out = outputDir.get().asFile.apply { mkdirs() }
+        source.get().asFile.copyTo(File(out, "CHANGELOG.md"), overwrite = true)
+    }
+}
+
+val copyChangelog = tasks.register<CopyChangelog>("copyChangelog") {
+    source.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyChangelog, CopyChangelog::outputDir)
+    }
 }
 
 dependencies {
@@ -70,6 +101,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.zxing.core)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

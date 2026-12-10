@@ -94,6 +94,44 @@ class ConfigRepository(context: Context, scope: CoroutineScope) {
                 if (builtIn && it.name in Category.LEGACY_DEFAULT_NAMES) it.copy(name = "") else it
             }
         }
+        // v4: fileira "Ver a seguir" e ordem no estilo Projectivy: Favoritos, Apps de TV, Ver a seguir, o resto.
+        if (c.version < 4) {
+            if (categories.none { it.type == CategoryType.WATCH_NEXT }) {
+                categories = categories + Category(Category.WATCH_NEXT_ID, "", CategoryType.WATCH_NEXT)
+            }
+            val leading = listOfNotNull(
+                categories.firstOrNull { it.id == Category.FAVORITES_ID },
+                categories.firstOrNull { it.type == CategoryType.TV_APPS },
+                categories.firstOrNull { it.type == CategoryType.WATCH_NEXT },
+            )
+            categories = leading + categories.filterNot { it in leading }
+        }
+        // v5: fileira "Configuração" logo depois do "Ver a seguir"; "Todos os apps" vira atalho e é ocultada.
+        if (c.version < 5) {
+            if (categories.none { it.type == CategoryType.SHORTCUTS }) {
+                val shortcuts = Category(Category.SHORTCUTS_ID, "", CategoryType.SHORTCUTS)
+                val after = categories.indexOfFirst { it.type == CategoryType.WATCH_NEXT }
+                categories = categories.toMutableList().apply { add(if (after < 0) size else after + 1, shortcuts) }
+            }
+            categories = categories.map { if (it.type == CategoryType.ALL_APPS) it.copy(hidden = true) else it }
+        }
+        // v6: fileira "Aplicativos" (instalar APK) logo depois da "Configuração".
+        if (c.version < 6 && categories.none { it.type == CategoryType.APP_TOOLS }) {
+            val tools = Category(Category.APP_TOOLS_ID, "", CategoryType.APP_TOOLS)
+            val after = categories.indexOfFirst { it.type == CategoryType.SHORTCUTS }
+            categories = categories.toMutableList().apply { add(if (after < 0) size else after + 1, tools) }
+        }
+        // v7: "Sistema" logo depois de "Aplicativos"; "Sobre" no fim.
+        if (c.version < 7) {
+            if (categories.none { it.type == CategoryType.SYSTEM }) {
+                val system = Category(Category.SYSTEM_ID, "", CategoryType.SYSTEM)
+                val after = categories.indexOfFirst { it.type == CategoryType.APP_TOOLS }
+                categories = categories.toMutableList().apply { add(if (after < 0) size else after + 1, system) }
+            }
+            if (categories.none { it.type == CategoryType.ABOUT }) {
+                categories = categories + Category(Category.ABOUT_ID, "", CategoryType.ABOUT)
+            }
+        }
         return c.copy(version = LauncherConfig.CURRENT_VERSION, categories = categories)
     }
 
@@ -137,9 +175,23 @@ class ConfigRepository(context: Context, scope: CoroutineScope) {
 
     suspend fun removeFromCategory(id: String, appKey: String) = updateCategory(id) { it.copy(appKeys = it.appKeys - appKey) }
 
-    suspend fun moveInCategory(id: String, appKey: String, delta: Int) = updateCategory(id) {
-        it.copy(appKeys = it.appKeys.moved(it.appKeys.indexOf(appKey), delta))
+    /**
+     * Move um app [delta] posições entre os apps visíveis da fileira ([visible], na ordem da tela).
+     * Apps guardados mas invisíveis (ocultos, desinstalados) não contam como posição: assim cada
+     * aperto do controle sempre move o card. Funciona também nas categorias automáticas com ordem
+     * manual (Apps de TV etc.), onde [visible] traz os apps que ainda não tinham posição salva.
+     */
+    suspend fun moveInCategory(id: String, appKey: String, delta: Int, visible: List<String>) = updateCategory(id) {
+        val visibleSet = visible.toSet()
+        val stored = it.appKeys.toSet()
+        // Mesma ordem que a tela mostra: os já posicionados e, depois, os novos.
+        val order = it.appKeys.filter { k -> k in visibleSet } + visible.filter { k -> k !in stored }
+        val moved = order.moved(order.indexOf(appKey), delta)
+        it.copy(appKeys = moved + it.appKeys.filter { k -> k !in visibleSet })
     }
+
+    suspend fun setFavorite(appKey: String, favorite: Boolean) =
+        if (favorite) addToCategory(Category.FAVORITES_ID, appKey) else removeFromCategory(Category.FAVORITES_ID, appKey)
 
     private suspend fun updateCategory(id: String, transform: (Category) -> Category) = update { c ->
         c.copy(categories = c.categories.map { if (it.id == id) transform(it) else it })

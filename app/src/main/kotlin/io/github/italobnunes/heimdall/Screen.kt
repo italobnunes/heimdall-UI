@@ -8,6 +8,16 @@ data class BuildConfigInfo(val versionName: String)
 /** Telas do launcher; a pilha de navegação fica na MainActivity. */
 sealed interface Screen {
     data object Home : Screen
+    /** Grade com todos os apps instalados (atalho da fileira "Configuração"). */
+    data object AllApps : Screen
+    /** "Instalar aplicativos de terceiros" e o seletor de APK. */
+    data object ApkInstaller : Screen
+    data object ApkPicker : Screen
+    /** Fileira "Sobre". */
+    data object AboutHeimdall : Screen
+    data object AboutDevice : Screen
+    /** "Novidades desta versão" (CHANGELOG). */
+    data object Changelog : Screen
     data object Settings : Screen
     data object Categories : Screen
     data class CategoryEdit(val categoryId: String) : Screen

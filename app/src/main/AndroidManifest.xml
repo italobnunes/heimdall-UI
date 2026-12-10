@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- App exclusivo para TV: sem toque, com Leanback -->
     <uses-feature android:name="android.software.leanback" android:required="true" />
@@ -10,6 +11,18 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Ler o "Ver a seguir" (Watch Next) que os apps publicam no sistema -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <!-- Baixar as miniaturas do "Ver a seguir" (os apps costumam enviar links https) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Sobre › Este dispositivo: tipo de conexão e IP da TV -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Ícone de Wi-Fi da barra superior: intensidade do sinal (Android 9) -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Bateria do controle remoto Bluetooth (Android 11 e anteriores; no 12+ ela vem do próprio controle) -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
     <!-- Abrir a tela de desinstalação de um app pelo menu do card -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Abrir o Heimdall ao ligar a TV -->
@@ -18,6 +31,13 @@
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
+    <!-- Instalar APKs da memória da TV ("Instalar aplicativos de terceiros"); o sistema sempre pede confirmação -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 11+: ver arquivos APK na memória e no pendrive (sem ela, só fotos e vídeos aparecem).
+         O Heimdall não é distribuído pela Play Store, onde esta permissão tem regras próprias. -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <!-- Visibilidade de pacotes (Android 11+): listar apps e launchers -->
     <queries>
@@ -47,6 +67,7 @@
         android:banner="@drawable/banner"
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
+        android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.Heimdall">
 
@@ -75,6 +96,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Resultado da instalação de APK (só o sistema, pela PendingIntent do Heimdall) -->
+        <receiver
+            android:name=".install.InstallResultReceiver"
+            android:exported="false" />
 
         <!-- Abre o Heimdall quando a TV termina de ligar -->
         <receiver

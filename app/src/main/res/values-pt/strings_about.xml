@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fileiras "Sistema" e "Sobre" -->
+    <string name="category_type_system">Sistema</string>
+    <string name="category_type_about">Sobre</string>
+    <string name="shortcut_accessibility">Serviço de Acessibilidade</string>
+    <string name="shortcut_about_heimdall">Heimdall</string>
+    <string name="shortcut_about_device">Este dispositivo</string>
+    <string name="about_whats_new">Novidades desta versão</string>
+    <string name="about_changelog_this_version">Novidades desta versão (%1$s)</string>
+    <string name="about_changelog_version">Versão %1$s</string>
+    <string name="about_changelog_missing">A lista de mudanças não está disponível nesta compilação.</string>
+    <string name="about_qr_caption">Aponte a câmera do celular para abrir o repositório</string>
+
+    <string name="about_status_on">✓ Sim</string>
+    <string name="about_status_off">✗ Não</string>
+    <string name="about_unknown">Desconhecido</string>
+
+    <!-- Sobre › Heimdall -->
+    <string name="about_section_version">Versão</string>
+    <string name="about_version">Versão</string>
+    <string name="about_release_date">Data da versão</string>
+    <string name="about_build">Compilação</string>
+    <string name="about_build_release">Release</string>
+    <string name="about_build_debug">Debug (teste)</string>
+    <string name="about_repository">Repositório</string>
+    <string name="about_package">Pacote</string>
+    <string name="about_installed">Instalado em</string>
+    <string name="about_updated">Atualizado em</string>
+    <string name="about_no_browser">Esta TV não tem navegador. Abra em outro aparelho: %1$s</string>
+    <string name="about_section_status">Situação</string>
+    <string name="about_default_home">Tela inicial padrão</string>
+    <string name="about_home_service">Serviço do botão Home</string>
+    <string name="about_watch_next_permission">Permissão do Ver a seguir</string>
+    <string name="about_install_permission">Instalar aplicativos de terceiros</string>
+    <string name="about_files_permission">Acesso a todos os arquivos</string>
+    <string name="about_parental">Controle parental (PIN)</string>
+    <string name="about_section_config">Configuração</string>
+    <string name="about_apps_count">Apps instalados</string>
+    <string name="about_categories_count">Categorias</string>
+    <string name="about_categories_value">%1$d visíveis de %2$d</string>
+    <string name="about_hidden_apps">Apps ocultos</string>
+
+    <!-- Sobre › Este dispositivo -->
+    <string name="about_section_device">Aparelho</string>
+    <string name="about_model">Modelo</string>
+    <string name="about_device_name">Nome do aparelho</string>
+    <string name="about_processor">Processador</string>
+    <string name="about_cores">núcleos</string>
+    <string name="about_architecture">Arquitetura</string>
+    <string name="about_ram">Memória (RAM)</string>
+    <string name="about_storage">Armazenamento interno</string>
+    <string name="about_free_of">%1$s livres de %2$s</string>
+    <string name="about_section_android">Android</string>
+    <string name="about_android_version">Versão do Android</string>
+    <string name="about_security_patch">Patch de segurança</string>
+    <string name="about_build_number">Número da versão</string>
+    <string name="about_kernel">Kernel</string>
+    <string name="about_uptime">Ligado há</string>
+    <string name="about_language">Idioma</string>
+    <string name="about_timezone">Fuso horário</string>
+    <string name="about_section_display">Tela</string>
+    <string name="about_resolution">Resolução</string>
+    <string name="about_hdr">HDR</string>
+    <string name="about_hdr_none">Não suportado</string>
+    <string name="about_section_network">Rede</string>
+    <string name="about_connection">Conexão</string>
+    <string name="about_ip">Endereço IP</string>
+    <string name="about_adb">Depuração ADB</string>
+    <string name="about_network_none">Sem conexão</string>
+    <string name="about_network_other">Outra</string>
+</resources>

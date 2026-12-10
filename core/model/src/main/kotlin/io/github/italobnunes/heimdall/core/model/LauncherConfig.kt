@@ -31,8 +31,14 @@ data class LauncherConfig(
     val parental: ParentalConfig = ParentalConfig(),
 ) {
     companion object {
-        /** 2: categoria "Entradas". 3: nomes padrão das categorias traduzidos (nome vazio). */
-        const val CURRENT_VERSION = 3
+        /**
+         * 2: categoria "Entradas". 3: nomes padrão das categorias traduzidos (nome vazio).
+         * 4: fileira "Ver a seguir" e nova ordem (Favoritos, Apps de TV, Ver a seguir…).
+         * 5: fileira "Configuração" (atalhos) e "Todos os apps" oculta (virou um atalho).
+         * 6: fileira "Aplicativos" (instalar APK).
+         * 7: fileiras "Sistema" (acessibilidade) e "Sobre".
+         */
+        const val CURRENT_VERSION = 7
     }
 }
 
@@ -76,7 +82,10 @@ data class Category(
     val id: String,
     val name: String,
     val type: CategoryType,
-    /** Só usado em categorias CUSTOM: ordem manual dos apps. */
+    /**
+     * CUSTOM: os apps da categoria, na ordem manual.
+     * Apps de TV, Todos os apps e Entradas: ordem manual (apps fora da lista vêm depois, por nome).
+     */
     val appKeys: List<String> = emptyList(),
     val sort: CategorySort = CategorySort.DEFAULT,
     val layout: CategoryLayout = CategoryLayout.ROW,
@@ -84,18 +93,32 @@ data class Category(
     val maxItems: Int = 0,
     /** Grade: máximo de linhas; 0 = sem limite. */
     val maxRows: Int = 0,
+    /** Oculta na tela inicial (continua nos ajustes, com suas configurações). */
+    val hidden: Boolean = false,
 ) {
     companion object {
         const val FAVORITES_ID = "favorites"
+        const val TV_APPS_ID = "tv"
+        const val WATCH_NEXT_ID = "watch_next"
+        const val SHORTCUTS_ID = "shortcuts"
+        const val APP_TOOLS_ID = "app_tools"
+        const val SYSTEM_ID = "system"
+        const val ABOUT_ID = "about"
 
         /** Nome vazio = nome padrão no idioma da TV (ver displayName no app). */
         fun defaults() = listOf(
             Category(FAVORITES_ID, "", CategoryType.CUSTOM),
+            Category(TV_APPS_ID, "", CategoryType.TV_APPS),
+            Category(WATCH_NEXT_ID, "", CategoryType.WATCH_NEXT),
+            Category(SHORTCUTS_ID, "", CategoryType.SHORTCUTS),
+            Category(APP_TOOLS_ID, "", CategoryType.APP_TOOLS),
+            Category(SYSTEM_ID, "", CategoryType.SYSTEM),
             Category("recent", "", CategoryType.RECENT),
-            Category("tv", "", CategoryType.TV_APPS),
             // Só aparece em TVs com entradas (HDMI/AV); some sozinha no Mi Stick.
             Category("inputs", "", CategoryType.INPUTS),
-            Category("all", "", CategoryType.ALL_APPS),
+            // Oculta: os apps todos ficam no atalho "Todos os aplicativos" da fileira Configuração.
+            Category("all", "", CategoryType.ALL_APPS, hidden = true),
+            Category(ABOUT_ID, "", CategoryType.ABOUT),
         )
 
         /** Nomes padrão das versões anteriores (em português), trocados por "" na migração v3. */
@@ -113,7 +136,45 @@ enum class CategoryType {
     TV_APPS,
     ALL_APPS,
     INPUTS,
+    /** "Ver a seguir": conteúdo que os apps publicam no sistema (continuar assistindo, próximo episódio…). */
+    WATCH_NEXT,
+    /** "Configuração": atalhos para todos os apps, categorias, ajustes do Heimdall e do Android. */
+    SHORTCUTS,
+    /** "Aplicativos": ferramentas de apps (instalar APK da memória da TV). */
+    APP_TOOLS,
+    /** "Sistema": atalhos para telas do Android (acessibilidade). */
+    SYSTEM,
+    /** "Sobre": informações do Heimdall e do aparelho. */
+    ABOUT,
 }
+
+/** Atalhos fixos das fileiras de ferramentas. */
+enum class HomeShortcut {
+    ALL_APPS,
+    CATEGORIES,
+    LAUNCHER_SETTINGS,
+    ANDROID_SETTINGS,
+    INSTALL_APK,
+    ACCESSIBILITY,
+    ABOUT_HEIMDALL,
+    ABOUT_DEVICE,
+    WHATS_NEW,
+}
+
+/** Atalhos de uma categoria de ferramentas, na ordem em que aparecem; null nas categorias de apps. */
+val CategoryType.shortcuts: List<HomeShortcut>?
+    get() = when (this) {
+        CategoryType.SHORTCUTS -> listOf(
+            HomeShortcut.ALL_APPS,
+            HomeShortcut.CATEGORIES,
+            HomeShortcut.LAUNCHER_SETTINGS,
+            HomeShortcut.ANDROID_SETTINGS,
+        )
+        CategoryType.APP_TOOLS -> listOf(HomeShortcut.INSTALL_APK)
+        CategoryType.SYSTEM -> listOf(HomeShortcut.ACCESSIBILITY)
+        CategoryType.ABOUT -> listOf(HomeShortcut.ABOUT_HEIMDALL, HomeShortcut.WHATS_NEW, HomeShortcut.ABOUT_DEVICE)
+        else -> null
+    }
 
 @Serializable
 enum class CategorySort {
@@ -127,6 +188,11 @@ enum class CategorySort {
 
 @Serializable
 enum class CategoryLayout { ROW, GRID }
+
+/** Categorias cujos apps podem ser reordenados à mão (com a ordenação Padrão). */
+val CategoryType.manualOrder: Boolean
+    get() = this == CategoryType.CUSTOM || this == CategoryType.TV_APPS ||
+        this == CategoryType.ALL_APPS || this == CategoryType.INPUTS
 
 @Serializable
 data class AppUsage(val launchCount: Int = 0, val lastLaunched: Long = 0)

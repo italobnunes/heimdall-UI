@@ -21,9 +21,15 @@
     <string name="category_type_custom">Personalizada</string>
     <string name="category_type_recent">Recentes</string>
     <string name="category_type_most_used">Mais usados</string>
-    <string name="category_type_tv_apps">Apps de TV</string>
+    <string name="category_type_tv_apps">Aplicativos de TV</string>
     <string name="category_type_all_apps">Todos os apps</string>
     <string name="category_type_inputs">Entradas</string>
+    <string name="category_type_watch_next">Ver a seguir</string>
+    <string name="category_type_shortcuts">Configuração</string>
+    <string name="shortcut_all_apps">Todos os aplicativos</string>
+    <string name="shortcut_categories">Editar categorias</string>
+    <string name="shortcut_launcher_settings">Configurar Heimdall</string>
+    <string name="shortcut_android_settings">Configurações Android</string>
 
     <string name="sort_default">Padrão</string>
     <string name="sort_name">A–Z</string>

@@ -59,6 +59,16 @@ import io.github.italobnunes.heimdall.parental.ParentalScreen
 import io.github.italobnunes.heimdall.parental.Pin
 import io.github.italobnunes.heimdall.parental.PinDialog
 import android.media.tv.TvContract
+import androidx.activity.result.contract.ActivityResultContracts
+import io.github.italobnunes.heimdall.core.data.WatchNextRepository
+import io.github.italobnunes.heimdall.core.model.WatchNextProgram
+import io.github.italobnunes.heimdall.core.model.HomeShortcut
+import io.github.italobnunes.heimdall.home.AllAppsScreen
+import io.github.italobnunes.heimdall.install.ApkInstaller
+import io.github.italobnunes.heimdall.about.AboutDeviceScreen
+import io.github.italobnunes.heimdall.about.AboutHeimdallScreen
+import io.github.italobnunes.heimdall.about.ChangelogScreen
+import io.github.italobnunes.heimdall.install.InstallerScreen
 import io.github.italobnunes.heimdall.homekey.HomeButtonScreen
 import io.github.italobnunes.heimdall.homekey.HomeLaunchers
 import io.github.italobnunes.heimdall.settings.CardEditorScreen
@@ -125,6 +135,7 @@ class MainActivity : ComponentActivity(), HomeActions {
         super.onResume()
         serviceEnabled = HomeLaunchers.isServiceEnabled(this)
         resumeTick++
+        container.refreshWatchNext()
         container.maybeAutoBackup()
     }
 
@@ -186,9 +197,25 @@ class MainActivity : ComponentActivity(), HomeActions {
 
             when (val screen = backStack.last()) {
                 Screen.Home -> {
-                    val rows = remember(cfg, appList) { buildRows(cfg, appList) }
-                    HomeScreen(cfg, rows, container.visuals, homeTick, this@MainActivity)
+                    val watchNext by container.watchNext.collectAsStateWithLifecycle()
+                    val rows = remember(cfg, appList, watchNext) { buildRows(cfg, appList, watchNext) }
+                    val visible = remember(cfg, appList) { visibleApps(cfg, appList) }
+                    HomeScreen(cfg, rows, container.visuals, visible, homeTick, this@MainActivity)
                 }
+                Screen.AllApps -> AllAppsScreen(cfg, appList, container.visuals, this@MainActivity)
+                Screen.ApkInstaller -> InstallerScreen(resumeTick) { navigate(Screen.ApkPicker) }
+                Screen.AboutHeimdall -> AboutHeimdallScreen(cfg, appList.count { !it.isInput }, resumeTick) {
+                    navigate(Screen.Changelog)
+                }
+                Screen.AboutDevice -> AboutDeviceScreen(resumeTick)
+                Screen.Changelog -> ChangelogScreen()
+                Screen.ApkPicker -> FilePickerScreen(
+                    title = stringResource(R.string.install_pick_apk),
+                    media = container.media,
+                    extensions = setOf("apk"),
+                    onPicked = ::installApk,
+                    fileIcon = "📦",
+                )
                 Screen.Settings -> SettingsMainScreen(
                     config = cfg,
                     homeButtonActive = serviceEnabled,
@@ -389,6 +416,15 @@ class MainActivity : ComponentActivity(), HomeActions {
 
     override fun openSettings() = guardSettings { navigate(Screen.Settings) }
 
+    // Wi-Fi do Android; TVs sem essa tela abrem a de redes ou as configurações gerais.
+    override fun openWifiSettings() = guardSettings {
+        if (!startSafely(Intent(Settings.ACTION_WIFI_SETTINGS), quiet = true) &&
+            !startSafely(Intent(Settings.ACTION_WIRELESS_SETTINGS), quiet = true)
+        ) {
+            startSafely(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
+
     override fun openAppInfo(app: AppEntry) {
         startSafely(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null)))
     }
@@ -405,8 +441,79 @@ class MainActivity : ComponentActivity(), HomeActions {
 
     override fun removeFromCategory(categoryId: String, app: AppEntry) = container.edit { removeFromCategory(categoryId, app.key) }
 
-    override fun moveInCategory(categoryId: String, app: AppEntry, delta: Int) =
-        container.edit { moveInCategory(categoryId, app.key, delta) }
+    override fun moveInCategory(categoryId: String, app: AppEntry, delta: Int, visible: List<String>) =
+        container.edit { moveInCategory(categoryId, app.key, delta, visible) }
+
+    override fun setFavorite(app: AppEntry, favorite: Boolean) = container.edit { setFavorite(app.key, favorite) }
+
+    override fun openProgram(program: WatchNextProgram, app: AppEntry?) {
+        // Mesmo bloqueio do app: um item do "Ver a seguir" de um app com PIN também pede o PIN.
+        if (app != null && isLockedNow(app)) requestPin(app.label) { playProgram(program, app) } else playProgram(program, app)
+    }
+
+    private fun playProgram(program: WatchNextProgram, app: AppEntry?) {
+        // O link vem de outro app: não deixa abrir telas internas do Heimdall nem repassar acesso a arquivos.
+        val intent = program.intentUri?.let { uri ->
+            runCatching { Intent.parseUri(uri, Intent.URI_INTENT_SCHEME) }.getOrNull()
+        }?.apply {
+            selector = null
+            flags = 0
+        }?.takeIf { it.component?.packageName != packageName && it.`package` != packageName }
+        val opened = intent != null && startSafely(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), quiet = true)
+        when {
+            opened -> app?.let { a -> container.edit { recordLaunch(a.key) } }
+            // Sem link (ou link quebrado): abre o app.
+            app != null -> open(app)
+            else -> toast(getString(R.string.home_toast_open_failed))
+        }
+    }
+
+    private val watchNextPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            container.refreshWatchNext()
+        } else {
+            toast(getString(R.string.home_watch_next_permission_denied, packageName))
+        }
+    }
+
+    override fun openShortcut(shortcut: HomeShortcut) {
+        when (shortcut) {
+            HomeShortcut.ALL_APPS -> navigate(Screen.AllApps)
+            HomeShortcut.CATEGORIES -> guardSettings { navigate(Screen.Categories) }
+            HomeShortcut.LAUNCHER_SETTINGS -> openSettings()
+            // Também protegido pelo PIN: os ajustes do Android permitem desinstalar apps, trocar o launcher etc.
+            HomeShortcut.ANDROID_SETTINGS -> guardSettings { startSafely(Intent(Settings.ACTION_SETTINGS)) }
+            // Instalar apps também passa pelo PIN quando os ajustes estão protegidos.
+            HomeShortcut.INSTALL_APK -> guardSettings { navigate(Screen.ApkInstaller) }
+            // Tela de acessibilidade do próprio Android (TVs sem ela abrem as configurações gerais).
+            HomeShortcut.ACCESSIBILITY -> guardSettings {
+                if (!startSafely(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), quiet = true)) {
+                    startSafely(Intent(Settings.ACTION_SETTINGS))
+                }
+            }
+            HomeShortcut.ABOUT_HEIMDALL -> navigate(Screen.AboutHeimdall)
+            HomeShortcut.ABOUT_DEVICE -> navigate(Screen.AboutDevice)
+            HomeShortcut.WHATS_NEW -> navigate(Screen.Changelog)
+        }
+    }
+
+    /** Volta à tela do instalador e entrega o APK ao instalador do sistema, que pede a confirmação. */
+    private fun installApk(file: File) {
+        back()
+        toast(getString(R.string.install_preparing, file.name))
+        container.scope.launch(Dispatchers.IO) {
+            try {
+                ApkInstaller.install(applicationContext, file)
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { toast(getString(R.string.install_failed, e.message ?: e.javaClass.simpleName)) }
+            }
+        }
+    }
+
+    override fun requestWatchNextPermission() {
+        runCatching { watchNextPermission.launch(WatchNextRepository.PERMISSION) }
+            .onFailure { toast(getString(R.string.home_watch_next_permission_denied, packageName)) }
+    }
 
     // ---- utilidades --------------------------------------------------------
 

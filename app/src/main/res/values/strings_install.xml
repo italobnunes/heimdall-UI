@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fileira "Aplicativos" e instalação de APK -->
+    <string name="category_type_app_tools">Apps</string>
+    <string name="shortcut_install_apk">Install third-party apps</string>
+    <string name="install_subtitle">Install an APK saved in the TV memory or on a USB drive</string>
+    <string name="install_pick_apk">Choose APK…</string>
+    <string name="install_pick_apk_desc">Opens the TV memory and USB drives to pick the file</string>
+    <string name="install_status_allowed">✓ Allowed</string>
+    <string name="install_status_blocked">✗ Not allowed</string>
+    <string name="install_unknown_sources">Install apps from unknown sources</string>
+    <string name="install_unknown_sources_desc">The TV must allow Heimdall to \"install third-party apps\". Press OK to open this option in the Android settings.</string>
+    <string name="install_unknown_sources_manual">This TV has no direct shortcut. Open the Android settings and look for \"Install unknown apps\" or \"Unknown sources\" (usually under Apps › Security &amp; restrictions or Device preferences › Security) and allow Heimdall.</string>
+    <string name="install_all_files">Access to all files</string>
+    <string name="install_all_files_desc">On Android 11 and newer, Heimdall only sees APK files with this permission. Press OK to open it.</string>
+    <string name="install_all_files_adb">This TV doesn\'t show this option. Grant it from a computer with: adb shell appops set %1$s MANAGE_EXTERNAL_STORAGE allow</string>
+    <string name="install_note">Android always shows its own confirmation screen before installing. Install only APKs from sources you trust.</string>
+    <string name="install_blocked_title">Allow \"install third-party apps\" for Heimdall in the TV settings first.</string>
+    <string name="install_files_blocked_title">Allow \"access to all files\" for Heimdall first, so the APK files show up.</string>
+    <string name="install_open_settings">Open settings</string>
+    <string name="install_preparing">Preparing to install %1$s…</string>
+    <string name="install_success">App installed: %1$s</string>
+    <string name="install_failed">Couldn\'t install: %1$s</string>
+</resources>
