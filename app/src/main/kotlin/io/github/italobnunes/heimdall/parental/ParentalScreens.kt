@@ -3,6 +3,7 @@ package io.github.italobnunes.heimdall.parental
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,7 +40,9 @@ fun ParentalScreen(config: LauncherConfig, container: AppContainer, navigate: (S
     fun edit(transform: (ParentalConfig) -> ParentalConfig) =
         container.edit { update { it.copy(parental = transform(it.parental)) } }
 
-    SettingsPage(stringResource(R.string.settings_parental), stringResource(R.string.settings_parental_subtitle)) {
+    // Criar ou remover o PIN troca os itens e o item focado some. Recriar a página descarta o foco
+    // perdido e põe o foco no primeiro item.
+    key(p.hasPin) { SettingsPage(stringResource(R.string.settings_parental), stringResource(R.string.settings_parental_subtitle)) {
         if (!p.hasPin) {
             item {
                 SettingItem(
@@ -96,7 +99,7 @@ fun ParentalScreen(config: LauncherConfig, container: AppContainer, navigate: (S
         }
         item { SettingNote(stringResource(R.string.settings_parental_note_scope)) }
         item { SettingNote(stringResource(R.string.settings_parental_note_forgot)) }
-    }
+    } }
 
     when (val d = dialog) {
         null -> Unit

@@ -18,6 +18,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalWindowInfo
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -80,7 +83,11 @@ fun SettingsPage(
             )
         }
     }
+    val windowInfo = LocalWindowInfo.current
     LaunchedEffect(focusKey) {
+        // Se um diálogo (ex.: PIN) ainda estiver fechando, espera a janela voltar a ter o foco;
+        // pedir o foco antes disso deixa o item focado sem o destaque visível.
+        snapshotFlow { windowInfo.isWindowFocused }.first { it }
         awaitFrame()
         runCatching { list.requestFocus() }
     }
