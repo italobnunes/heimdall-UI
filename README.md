@@ -4,23 +4,42 @@ Launcher gratuito, leve e personalizável para Android TV.
 
 ## Privacidade
 - Sem anúncios, sem analytics e sem telemetria.
-- O app **não pede permissão de internet**: nada sai da TV.
+- A internet é usada **só para baixar as miniaturas** que os apps publicam no "Ver a seguir" (os links vêm dos
+  próprios apps). Nenhum dado seu, da TV ou do uso do launcher é enviado.
 - Backups ficam só onde você escolher (memória da TV ou pendrive).
 - Só lê as fotos que você escolher. Elas não são copiadas para o app.
 
 ## Destaques
+- Tela inicial no estilo Projectivy: Favoritos, Aplicativos de TV e "Ver a seguir" no topo, com menu lateral de categorias
+- "Ver a seguir": continue assistindo de onde parou, com miniatura e o app de origem
+- Atalhos na própria tela inicial: todos os apps, categorias, ajustes, instalar APK, acessibilidade e Sobre
 - Wallpapers de fotos: foto fixa ou slideshow de uma pasta, com filtros
 - Cards personalizados: imagem própria para cada app e pacotes de ícones
 - Fontes avançadas: arquivos TTF/OTF próprios e estilo separado para relógio, data, títulos e nomes dos apps
 - Navegação 100% pelo controle remoto e substituição do botão Home
 
 ## Status
-**Fase 5 (categorias, abertura automática, backup, proteção de tela, entradas HDMI e controle parental) concluída e testada
-no emulador Android TV 9.** As entradas HDMI só aparecem em TVs (como a TCL); o emulador e o Mi Stick não têm.
-Ainda falta testar no Mi TV Stick e na TCL.
-Requisitos e roadmap completos em [docs/REQUISITOS.md](docs/REQUISITOS.md).
+**Versão atual: 1.1.0**, testada nos emuladores Android TV 9 e Google TV (Android 14). As entradas HDMI só aparecem em
+TVs (como a TCL); o emulador e o Mi Stick não têm. A bateria do controle remoto depende de um controle Bluetooth que
+informe a carga, então só aparece em aparelhos reais. Ainda falta testar no Mi TV Stick e na TCL.
+Requisitos e roadmap completos em [docs/REQUISITOS.md](docs/REQUISITOS.md); o que mudou em cada versão está no
+[CHANGELOG.md](CHANGELOG.md).
 
 O que já funciona:
+- Tela inicial organizada como no Projectivy:
+  - Favoritos na primeira fileira; qualquer app entra ou sai dos favoritos pelo menu do card
+  - "Mover" reordena os apps com ◀ ▶ nos Favoritos, nos Aplicativos de TV e nas categorias personalizadas
+  - "Ver a seguir": o que os apps publicam para continuar assistindo, com miniatura, barra de progresso e o ícone do app
+  - menu lateral com um ícone por categoria: ▲ ▼ percorrem as fileiras e ▶ entra na escolhida
+  - barra superior com botão de Wi-Fi (abre as configurações de rede), engrenagem dos ajustes e a bateria do
+    controle remoto com a porcentagem
+- Fileiras de atalhos:
+  - Configuração: todos os aplicativos, editar categorias, configurar o Heimdall e configurações do Android
+  - Aplicativos: instalar APKs da memória da TV ou de um pendrive, explicando as permissões que faltam
+  - Sistema: serviço de acessibilidade do Android
+  - Sobre: Heimdall (versão, data, permissões e QR code do repositório), novidades desta versão e dados do aparelho
+    (modelo, processador, RAM, armazenamento, Android, tela/HDR, IP da TV e se o ADB está ligado)
+- Qualquer categoria pode ser ocultada da tela inicial sem perder sua configuração
 - Tela inicial com categorias (Favoritos, Recentes, Apps de TV, Todos os apps e categorias personalizadas)
 - Por categoria: ordenação (manual, A–Z, último uso, mais usados, aleatória), exibição em fileira ou grade,
   limite de apps e de linhas, e qual categoria recebe o foco ao abrir e ao apertar Home
@@ -56,7 +75,8 @@ O que já funciona:
   - excluir uma fonte em uso faz os textos voltarem à fonte padrão
 - Assumir o botão Home pelo serviço de acessibilidade, com instruções de ADB na tela
 
-Desempenho medido no emulador Android TV 9: APK release com cerca de 1,5 MB e 31 a 34 MB de RAM com o slideshow ativo.
+Desempenho: o APK release da 1.1.0 tem cerca de 2 MB. Na 1.0, medida no emulador Android TV 9, a memória ficava entre
+31 e 34 MB de RAM com o slideshow ativo (ainda não medida de novo na 1.1.0).
 Pacotes de ícones são lidos só quando usados, e os ícones são carregados no tamanho do card.
 As fontes são carregadas uma vez, fora da tela principal, assim que a configuração é lida.
 As fotos são decodificadas no tamanho da tela e o slideshow pausa quando o launcher não está visível.
@@ -82,6 +102,18 @@ desliga o serviço ao reinstalar.
 Copie o APK para um pendrive e abra-o na TV com um gerenciador de arquivos. A TV pede permissão para instalar apps desse
 gerenciador. Depois, ative o serviço em Ajustes › Botão Home (se a TV não mostrar a opção, use os comandos de ADB acima).
 
+### Permissões opcionais
+Alguns recursos precisam de permissões que a TV nem sempre deixa conceder pela tela. Pelo ADB:
+```
+adb shell pm grant io.github.italobnunes.heimdall android.permission.READ_TV_LISTINGS
+adb shell appops set io.github.italobnunes.heimdall MANAGE_EXTERNAL_STORAGE allow
+```
+- A primeira libera o **"Ver a seguir"** (a própria fileira também tem um botão para pedir a permissão).
+- A segunda deixa o instalador **ver arquivos APK** na memória e no pendrive no Android 11 ou mais novo (sem ela,
+  só fotos e vídeos aparecem).
+- Para **instalar APKs**, a TV também precisa permitir "instalar aplicativos de terceiros" para o Heimdall. A tela
+  Aplicativos › Instalar aplicativos de terceiros abre esse ajuste e mostra a situação de cada permissão.
+
 ### Trocando da versão de teste para a release
 Até a v0.6.0 o APK era assinado com a chave de teste. A partir da v1.0.0 ele usa a chave própria do projeto, e o Android
 **não deixa atualizar** de uma para a outra. Antes de instalar a v1.0.0:
@@ -97,6 +129,7 @@ Português e inglês. Por padrão segue o idioma da TV. Dá para trocar em Ajust
 ## Dispositivos de teste
 - Xiaomi Mi TV Stick (Android TV 9)
 - TV TCL (Android TV 9)
+- Emuladores: Android TV 9 e Google TV (Android 14)
 
 ## Desenvolvimento
 - JDK 17, Android SDK 37
@@ -107,5 +140,8 @@ Português e inglês. Por padrão segue o idioma da TV. Dá para trocar em Ajust
   o release é assinado com a chave de debug. **Guarde uma cópia da chave e das senhas:** sem elas não dá para publicar
   atualizações que instalem por cima.
 - Textos: inglês em `app/src/main/res/values/` e português em `values-pt/`, um arquivo `strings_<área>.xml` por área
-- Histórico de versões em [CHANGELOG.md](CHANGELOG.md)
+- Histórico de versões em [CHANGELOG.md](CHANGELOG.md). O build copia esse arquivo para dentro do APK, onde ele
+  aparece em Sobre › Novidades desta versão
+- Cada versão nova sobe `versionCode`, `versionName` e `RELEASE_DATE` em `app/build.gradle.kts`
+- Instruções para compilar pelo app do Claude no Windows em [CLAUDE.md](CLAUDE.md)
 - `sample-iconpack/`: pacote de ícones mínimo, feito só para testes (`gradlew :sample-iconpack:assembleDebug`)
