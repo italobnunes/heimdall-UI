@@ -15,10 +15,10 @@ android {
         applicationId = "io.github.italobnunes.heimdall"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.1.0"
+        versionCode = 11
+        versionName = "1.1.1"
         // Mostrados em Sobre › Heimdall. Atualize a data junto com a versão.
-        buildConfigField("String", "RELEASE_DATE", "\"2026-12-10\"")
+        buildConfigField("String", "RELEASE_DATE", "\"2026-12-29\"")
         buildConfigField("String", "REPOSITORY_URL", "\"https://github.com/italobnunes/heimdall-UI\"")
     }
 

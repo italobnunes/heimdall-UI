@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+- Menu do card (segurar OK): ao soltar o botão, o menu continua aberto e espera a escolha. Antes, a primeira opção
+  ("Mover") era acionada sozinha. A mesma correção vale para o teclado do PIN.
+
 ## 1.1.0
 - Nova organização da tela inicial: Favoritos, Aplicativos de TV e "Ver a seguir" no topo. As outras
   categorias continuam depois e podem ser removidas em Ajustes › Categorias.

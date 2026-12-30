@@ -19,7 +19,8 @@ Launcher gratuito, leve e personalizável para Android TV.
 - Navegação 100% pelo controle remoto e substituição do botão Home
 
 ## Status
-**Versão atual: 1.1.0**, testada nos emuladores Android TV 9 e Google TV (Android 14). As entradas HDMI só aparecem em
+**Versão atual: 1.1.1**, uma correção da 1.1.0. A 1.1.0 foi testada nos emuladores Android TV 9 e Google TV (Android 14);
+a correção da 1.1.1, só no Google TV. As entradas HDMI só aparecem em
 TVs (como a TCL); o emulador e o Mi Stick não têm. A bateria do controle remoto depende de um controle Bluetooth que
 informe a carga, então só aparece em aparelhos reais. Ainda falta testar no Mi TV Stick e na TCL.
 Requisitos e roadmap completos em [docs/REQUISITOS.md](docs/REQUISITOS.md); o que mudou em cada versão está no

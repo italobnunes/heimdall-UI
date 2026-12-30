@@ -1,5 +1,6 @@
 package io.github.italobnunes.heimdall.ui
 
+import android.view.KeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -42,13 +46,34 @@ import kotlinx.coroutines.android.awaitFrame
 /** Uma opção de menu. */
 data class MenuOption(val label: String, val onSelect: () -> Unit)
 
+private val CONFIRM_KEYS = setOf(
+    KeyEvent.KEYCODE_DPAD_CENTER,
+    KeyEvent.KEYCODE_ENTER,
+    KeyEvent.KEYCODE_NUMPAD_ENTER,
+)
+
+/**
+ * Ignora o OK até ele ser apertado de novo com o diálogo aberto. Sem isso, num diálogo aberto por clique longo,
+ * soltar o botão acionaria o item que recebeu o foco.
+ */
+@Composable
+fun Modifier.ignoreHeldConfirmKey(): Modifier {
+    var pressedHere by remember { mutableStateOf(false) }
+    return onPreviewKeyEvent { event ->
+        if (event.nativeKeyEvent.keyCode !in CONFIRM_KEYS) return@onPreviewKeyEvent false
+        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) pressedHere = true
+        !pressedHere
+    }
+}
+
 @Composable
 private fun DialogPanel(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .width(520.dp)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-            .padding(24.dp),
+            .padding(24.dp)
+            .ignoreHeldConfirmKey(),
     ) { content() }
 }
 

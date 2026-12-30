@@ -38,6 +38,7 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.italobnunes.heimdall.R
+import io.github.italobnunes.heimdall.ui.ignoreHeldConfirmKey
 import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.delay
 
@@ -115,6 +116,7 @@ fun PinDialog(
                 .width(420.dp)
                 .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
                 .padding(24.dp)
+                .ignoreHeldConfirmKey()
                 // Números e "apagar" do controle remoto também funcionam.
                 .onPreviewKeyEvent { event ->
                     val code = event.nativeKeyEvent.keyCode
