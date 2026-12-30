@@ -112,12 +112,13 @@ data class RemoteBattery(val name: String, val percent: Int)
 /**
  * Procura a bateria do controle remoto. Android 12+: o próprio Android informa a bateria dos dispositivos de
  * entrada externos. Antes disso (e como reserva), consulta os dispositivos Bluetooth de entrada conectados.
+ * Se o Android não souber a carga, pergunta ao próprio controle ([GattBattery]).
  * TVs ligadas na tomada não têm bateria própria; por isso a barra mostra a do controle.
  */
 @SuppressLint("MissingPermission")
-private fun readRemoteBattery(context: Context): RemoteBattery? {
+private suspend fun readRemoteBattery(context: Context, reconnected: Boolean): RemoteBattery? {
+    val im = context.getSystemService(InputManager::class.java)
     if (Build.VERSION.SDK_INT >= 31) {
-        val im = context.getSystemService(InputManager::class.java)
         im?.inputDeviceIds?.forEach { id ->
             val device = im.getInputDevice(id) ?: return@forEach
             if (!device.isExternal || !device.isRemoteLike()) return@forEach
@@ -133,8 +134,16 @@ private fun readRemoteBattery(context: Context): RemoteBattery? {
     }
     val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter ?: return null
     val devices = runCatching { adapter.bondedDevices }.getOrNull() ?: return null
+    // Controles LE costumam vir "sem categoria" no Bluetooth; por isso também vale o nome igual ao de um
+    // dispositivo de entrada da TV.
+    val inputNames = im?.inputDeviceIds?.toList().orEmpty()
+        .mapNotNull { im?.getInputDevice(it) }
+        .filter { it.isRemoteLike() }
+        .map { it.name }
     for (device in devices) {
-        if (device.bluetoothClass?.majorDeviceClass != BluetoothClass.Device.Major.PERIPHERAL) continue
+        val name = runCatching { device.name }.getOrNull().orEmpty()
+        val isPeripheral = device.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.PERIPHERAL
+        if (!isPeripheral && (name.isEmpty() || name !in inputNames)) continue
         // isConnected e getBatteryLevel não fazem parte da API pública, mas existem desde o Android 8.1.
         val connected = runCatching {
             BluetoothDevice::class.java.getMethod("isConnected").invoke(device) as Boolean
@@ -143,7 +152,9 @@ private fun readRemoteBattery(context: Context): RemoteBattery? {
         val level = runCatching {
             BluetoothDevice::class.java.getMethod("getBatteryLevel").invoke(device) as Int
         }.getOrDefault(-1)
-        if (level in 0..100) return RemoteBattery(runCatching { device.name }.getOrNull().orEmpty(), level)
+        if (level in 0..100) return RemoteBattery(name, level)
+        if (device.type == BluetoothDevice.DEVICE_TYPE_CLASSIC) continue
+        GattBattery.percent(context, device, reconnected)?.let { return RemoteBattery(name, it) }
     }
     return null
 }
@@ -167,8 +178,11 @@ fun rememberRemoteBattery(): RemoteBattery? {
         im?.registerInputDeviceListener(listener, null)
         try {
             while (true) {
-                value = withContext(Dispatchers.IO) { runCatching { readRemoteBattery(context) }.getOrNull() }
+                val reconnected = changed
                 changed = false
+                value = withContext(Dispatchers.IO) {
+                    runCatching { readRemoteBattery(context, reconnected) }.getOrNull()
+                }
                 // Espera até 60 s, ou menos se um controle conectar/desconectar.
                 repeat(60) { if (!changed) delay(1_000) }
             }
