@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+- Bateria do controle na barra superior: agora aparece também com controles Bluetooth LE no Android 11 e anteriores
+  (como o do Mi TV Stick). O Heimdall lê a carga direto do controle, poucas vezes por dia para poupar as pilhas.
+
 ## 1.1.1
 - Menu do card (segurar OK): ao soltar o botão, o menu continua aberto e espera a escolha. Antes, a primeira opção
   ("Mover") era acionada sozinha. A mesma correção vale para o teclado do PIN.
